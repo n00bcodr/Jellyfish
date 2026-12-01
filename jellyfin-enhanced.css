@@ -1251,3 +1251,129 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
     color: var(--text-color) !important;
 }
 
+
+/* ~~~~~~~~~~~~~~~~~~~~ HIDDEN CONTENT: ADMIN TOOLBAR AND MANAGEMENT PANEL ~~~~~~~~~~~~~~~~~~~~ */
+/* The plugin copies --text-color (black: it is for text on accent fills) into --je-hc-text on the
+   page container, so the user picker and Edit button were black on the dark page. Setting it on
+   the controls themselves wins over the inherited value; the options are coloured inline. */
+.je-hidden-admin-user-filter,
+.je-hidden-admin-edit-toggle {
+    --je-hc-text: #fff;
+}
+.je-hidden-admin-user-filter option {
+    background-color: var(--secondary-background-color) !important;
+    color: #fff !important;
+}
+.je-hidden-admin-user-filter option:checked {
+    background: var(--primary-accent-color) !important;
+    color: var(--text-color) !important;
+}
+
+/* ~~~~~~~~~~~~~~~~~~~~ OTHER PLUGIN DIALOGS ~~~~~~~~~~~~~~~~~~~~ */
+/* Hidden Content management, Maintainerr postpone and the content-warning picker: the theme's
+   dialog surface instead of fixed greys and slate. Red, amber and green buttons keep their meaning. */
+.je-hidden-management-overlay .je-hidden-management-panel,
+.je-mt-dialog.je-mt-dialog,
+.je-ddd-modal .je-ddd-box {
+    background: var(--secondary-background-color);
+    border: 1px solid var(--alt-accent-color);
+    border-radius: var(--rounded-cards);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .55);
+}
+.je-hidden-management-panel .je-hidden-management-header,
+.je-hidden-management-panel .je-hidden-management-toolbar {
+    border-bottom-color: var(--alt-accent-color);
+}
+.je-hidden-management-panel .je-hidden-management-search {
+    background: var(--alt-accent-color);
+    border-color: transparent;
+    border-radius: 12px;
+}
+.je-hidden-management-panel .je-hidden-management-search:focus {
+    border-color: var(--primary-accent-color);
+}
+.je-hidden-management-panel :is(.je-hidden-management-unhide-all, .je-hidden-item-unhide) {
+    border-radius: 999px;
+}
+
+/* Content-warning picker: theme fields, pill buttons, accent Save. */
+.je-ddd-modal .je-ddd-box input[type="text"] {
+    background: var(--alt-accent-color);
+    border-color: transparent;
+    border-radius: 12px;
+}
+.je-ddd-modal .je-ddd-box input[type="text"]:focus {
+    border-color: var(--primary-accent-color);
+    outline: none;
+}
+.je-ddd-modal .je-ddd-list {
+    border-color: var(--alt-accent-color);
+    border-radius: 12px;
+}
+.je-ddd-modal .je-ddd-group {
+    background: var(--accent-surface);   /* opaque: the heading is sticky over the rows */
+}
+.je-ddd-modal .je-ddd-row:hover {
+    background: var(--alt-accent-color);
+}
+.je-ddd-modal .je-ddd-row input {
+    accent-color: var(--primary-accent-color);
+}
+.je-ddd-modal .je-ddd-btns button {
+    background: var(--alt-accent-color);
+    border: 1px solid transparent;
+    border-radius: 999px;
+}
+.je-ddd-modal .je-ddd-btns button.je-ddd-save {
+    background: var(--primary-accent-color);
+    color: var(--text-color);
+}
+
+/* "Remove from Continue Watching" for several items: styled inline, with no classes inside the
+   overlay, so its parts are reached by position. The red Remove button keeps its colour. */
+.je-remove-confirm-overlay > div {
+    background: var(--secondary-background-color) !important;
+    border-color: var(--alt-accent-color) !important;
+    border-radius: var(--rounded-cards) !important;
+}
+.je-remove-confirm-overlay > div > div:last-child > button {
+    border-radius: 999px !important;
+}
+.je-remove-confirm-overlay > div > div:last-child > button:first-child {
+    background: var(--alt-accent-color) !important;
+    border-color: transparent !important;
+}
+
+/* ~~~~~~~~~~~~~~~~~~~~ MEDIA TAGS EDITORS ~~~~~~~~~~~~~~~~~~~~ */
+/* The per-item editor and the settings panel's Media Tags tab had fixed blue selections. The
+   amber "everyone" border stays. */
+.je-tie :is(.je-tie-pill, .je-tie-anchor):has(input:checked),
+.je-tie .je-tie-foot .je-tie-save {
+    background: var(--primary-accent-color);
+    border-color: var(--primary-accent-color);
+    color: var(--text-color);
+}
+.je-tie .je-tie-tile:has(input:checked) {
+    background: var(--accent-surface);
+    border-color: var(--primary-accent-color);
+}
+.je-tie .je-tie-switch input {
+    accent-color: var(--primary-accent-color);
+}
+.je-tie .je-tie-keep:not([data-everyone]),
+.je-tag-looks-form.je-tag-looks-form {
+    border-color: color-mix(in srgb, var(--primary-accent-color) 45%, transparent);
+}
+.je-tag-looks-form.je-tag-looks-form {
+    background: var(--primary-background-transparent);
+}
+#jellyfin-enhanced-panel .je-mth-tp-undo.je-mth-tp-undo {
+    background: var(--accent-surface);
+    border-color: color-mix(in srgb, var(--primary-accent-color) 45%, transparent);
+}
+
+/* Leaving Soon: the date button's icon follows the accent but its border stayed blue. The status
+   chips keep their colours, which show how soon a title leaves. */
+.je-ls-icon-btn.je-ls-icon-btn.date:not(:hover):not(:focus-visible) {
+    border-color: color-mix(in srgb, var(--je-ls-accent, var(--primary-accent-color)) 55%, transparent);
+}
