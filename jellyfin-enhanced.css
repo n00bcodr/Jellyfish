@@ -565,13 +565,14 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
     border-color: var(--primary-accent-color) !important;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-accent-color) 30%, transparent) !important;
 }
-/* The open option list (where the browser draws it with page colours): palette surface and the
-   accent for the chosen option, as the theme's .emby-select does. */
-.jellyseerr-season-modal .jellyseerr-advanced-options select[is="emby-select"] option {
+/* The open option list (where the browser draws it with page colours), here and in the Elsewhere
+   modal: the fields' fill is translucent, which the list would paint over white, so it gets the
+   opaque palette surface, with the accent for the chosen option as the theme's .emby-select does. */
+:is(.jellyseerr-season-modal, #streaming-settings-modal) select option {
     background-color: var(--secondary-background-color) !important;
     color: #fff !important;
 }
-.jellyseerr-season-modal .jellyseerr-advanced-options select[is="emby-select"] option:checked {
+:is(.jellyseerr-season-modal, #streaming-settings-modal) select option:checked {
     background: var(--primary-accent-color) !important;
     color: var(--text-color) !important;
 }
