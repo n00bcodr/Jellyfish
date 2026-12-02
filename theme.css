@@ -1433,6 +1433,16 @@ div.card-hoverable.squareCard.card:hover {
     background-size: contain !important;
 }
 
+/* Playlist rows: the Video rule above shrinks the poster to the 41px row height. Give the
+   poster a real portrait box instead (square music art just letterboxes inside it). */
+.listItem[data-playlistitemid] > .listItemImage {
+    height: 84px !important;
+    width: 60px !important;
+    max-height: none !important;
+    padding: 0 !important;
+    background-size: cover !important;
+    background-position: center !important;}
+
 /* == Indicators (Watched, Count, Media Source) == */
 /* One size token drives every card indicator so they scale with the screen. Each is a
    rounded square sized from the token; counts widen into a pill so "99+" fits. Jellyfin
@@ -1443,6 +1453,11 @@ div.card-hoverable.squareCard.card:hover {
 @media (min-width: 600px)  { :root { --indicator-size: 26px; } }
 @media (min-width: 1200px) { :root { --indicator-size: 30px; } }
 @media (min-width: 2000px) { :root { --indicator-size: 40px; } }
+
+/* Playlist cards are small and list rows only have a ~41px thumbnail, so the large-screen
+   badge size swallows them. Shrink the token there; every indicator rule reads it. */
+.card[data-type="Playlist"] { --indicator-size: 28px; }
+.listItem { --indicator-size: 16px; }
 
 .playedIndicator,
 .countIndicator,
@@ -2197,10 +2212,6 @@ div#listChildrenCollapsible { order: 6 !important; }
     padding-right: 10px;
 }
 
-.nameContainer a.button-link.itemAction.emby-button:hover {
-    transform: scale(1) !important;
-}
-
 .nameContainer:has(.itemName.subtitle) .parentName::after {
     content: " -";
 }
@@ -2321,11 +2332,6 @@ div#listChildrenCollapsible { order: 6 !important; }
 @keyframes fadeSlideIn {
     0% { opacity: 0; transform: translateY(10px); }
     100% { opacity: 1; transform: translateY(0); }
-}
-/* Hover scale animation for flat/link buttons. */
-.button-flat:hover, .button-link:hover {
-    transform: scale(1.1); /* Slightly larger scale than default theming might provide */
-    transition: transform 0.2s ease-in-out;
 }
 /* Star rating spin animation on hover. */
 .starRatingContainer:hover .starIcon {
@@ -3355,7 +3361,7 @@ input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], 
 .layout-desktop #itemDetailPage.itemDetailPage:is(:has(.detailImageContainer .card:not(.backdropCard)):has(.mainDetailButtons .btnPlay.hide), :has(.listItem[data-playlistitemid])) .mainDetailButtons {
     position: absolute !important;
     right: 6em !important;
-    top: 6em !important;
+    top: 5.5em !important; /* 6em left the buttons touching the panel below on 1600-1920px windows */
 }
 .layout-desktop #itemDetailPage.itemDetailPage.itemDetailPage:has(.detailImageContainer .card:not(.backdropCard)):has(.mainDetailButtons .btnPlay.hide) .detailSectionContent {
     padding-top: 12px !important;

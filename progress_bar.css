@@ -42,3 +42,19 @@
     background: var(--secondary-background-transparent) !important;
   }
 }
+/* Playlist cards (new React page) use MUI's LinearProgress, not .itemProgressBar: same inset,
+   rounded, accent-coloured look as the bars above. */
+.card .MuiLinearProgress-root {
+    left: .8em !important;
+    right: .8em !important;
+    bottom: .5em !important;
+    width: auto !important;
+    height: 8px !important;
+    border-radius: var(--rounded-cards) !important;
+    background: var(--secondary-background-transparent) !important;
+    backdrop-filter: blur(4px);
+}
+.card .MuiLinearProgress-bar {
+    background: var(--primary-accent-color) !important;
+    border-radius: var(--rounded-cards) !important;
+}
