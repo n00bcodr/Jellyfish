@@ -740,9 +740,11 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
     border-color: transparent;
     color: #fff;
 }
-.jellyseerr-season-modal .jellyseerr-modal-button-secondary:hover {
-    background: var(--accent-surface-strong);
+/* Cancel turns red on hover / keyboard focus, like the theme's other destructive buttons. */
+.jellyseerr-season-modal .jellyseerr-modal-button-secondary:is(:hover, :focus-visible) {
+    background: #7a2e32;
     border-color: transparent;
+    color: #ffd9dc;
 }
 
 /* Report issue: the type choice is a row of pills; the chosen one is an accent fill with
@@ -762,6 +764,11 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
     border-color: var(--primary-accent-color);
     background-color: var(--primary-accent-color);
     color: var(--text-color);
+}
+/* The dialog focuses the first type as it opens, and the plugin draws a blue halo for any focus,
+   so "Video" looked half-selected. Keyboard and remote focus keep the outline below. */
+.jellyseerr-season-modal .jellyseerr-radio-input:focus + .jellyseerr-radio-option {
+    box-shadow: none;
 }
 .jellyseerr-season-modal .jellyseerr-radio-input:focus-visible + .jellyseerr-radio-option {
     outline: 2px solid var(--primary-accent-color);
