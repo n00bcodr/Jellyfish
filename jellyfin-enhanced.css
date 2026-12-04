@@ -507,7 +507,8 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
 }
 .jellyseerr-season-modal .jellyseerr-season-header {
     border-radius: var(--rounded-cards) var(--rounded-cards) 0 0;
-    border-bottom: 1px solid var(--alt-accent-color);
+    /* No border-bottom: the backdrop image tiles into the border box, outside the fade below,
+       and shows through a translucent border as a bright line. */
 }
 /* The fade under the backdrop image ends in the dialog's own surface, so the title band joins the body. */
 .jellyseerr-season-modal .jellyseerr-season-header::before {
