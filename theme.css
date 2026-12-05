@@ -1327,6 +1327,13 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
     margin-right: 2em !important;
 }
 
+/* Playlist rows: even sides. The margin above, with the row padding, left a wide strip on the
+   right and squeezed the titles. */
+.layout-mobile #childrenContent .listItem[data-playlistitemid] {
+    margin-right: 0 !important;
+    padding-inline: .5em !important;
+}
+
 .listItem-content {
     align-items: flex-start !important;
 }
@@ -1433,6 +1440,12 @@ div.card-hoverable.squareCard.card:hover {
     background-size: contain !important;
 }
 
+/* Jellyfin hides movie and series images in lists on narrow screens, which left a playlist with
+   pictures on its episodes only. */
+.listItem[data-playlistitemid]:is([data-type="Movie"], [data-type="Series"]) .listItemImage {
+    display: flex;
+}
+
 /* Playlist rows: the Video rule above shrinks the poster to the 41px row height. Give the
    poster a real portrait box instead (square music art just letterboxes inside it). */
 .listItem[data-playlistitemid] > .listItemImage {
@@ -1442,6 +1455,26 @@ div.card-hoverable.squareCard.card:hover {
     padding: 0 !important;
     background-size: cover !important;
     background-position: center !important;}
+
+/* Episode stills are wide: a 16:9 box instead of the poster one, which cut them to a sliver. In a
+   playlist that mixes the two, posters are centred in the same width so the titles stay in line. */
+.listItem[data-playlistitemid][data-type="Episode"] > .listItemImage {
+    width: 96px !important;
+    height: 54px !important;
+    min-height: 0 !important;   /* the portrait-phone minimum made the box taller than 16:9 */
+}
+.itemsContainer:has(> .listItem[data-playlistitemid][data-type="Episode"]) > .listItem[data-playlistitemid]:not([data-type="Episode"]) > .listItemImage {
+    margin-inline: 18px !important;
+}
+@media (max-width: 22.49em) {
+    .listItem[data-playlistitemid][data-type="Episode"] > .listItemImage {
+        width: 80px !important;
+        height: 45px !important;
+    }
+    .itemsContainer:has(> .listItem[data-playlistitemid][data-type="Episode"]) > .listItem[data-playlistitemid]:not([data-type="Episode"]) > .listItemImage {
+        margin-inline: 10px !important;
+    }
+}
 
 /* == Indicators (Watched, Count, Media Source) == */
 /* One size token drives every card indicator so they scale with the screen. Each is a
@@ -2214,6 +2247,14 @@ div#listChildrenCollapsible { order: 6 !important; }
 
 .nameContainer:has(.itemName.subtitle) .parentName::after {
     content: " -";
+}
+
+/* Mobile stacks the two names, so no dash, and no side padding to push the first off centre. */
+.layout-mobile .nameContainer:has(.itemName.subtitle) .parentName {
+    padding-right: 0;
+}
+.layout-mobile .nameContainer:has(.itemName.subtitle) .parentName::after {
+    content: none;
 }
 
 /* Music player: audio listItem name sits higher than the video/movie default */

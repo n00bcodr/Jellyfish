@@ -25,8 +25,9 @@
   backdrop-filter: blur(10px); /* Additional glass effect */
 }
 
-/* Styles the overall login page. */
-body .backdropContainer:has(~ * #loginPage) {
+/* Styles the overall login page. :not(.hide) matters: Jellyfin keeps the login page in the DOM,
+   hidden, after signing in, and without it the login background stayed behind the next pages. */
+body .backdropContainer:has(~ * #loginPage:not(.hide)) {
     background: var(--background-image, url(https://i.imgur.com/Ewk3Pqw.png)) !important;
     background-size: cover !important;
     background-position: center !important;
