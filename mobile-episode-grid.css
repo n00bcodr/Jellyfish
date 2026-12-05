@@ -1,0 +1,135 @@
+/* Mobile episode grid
+   Season pages on the mobile layout show episodes as a grid of cards with full-width thumbnails
+   instead of rows with a small one. Two columns on phones held upright (one below 360px wide), more on wider screens.
+   Import it after theme.css:
+   @import url("https://cdn.jsdelivr.net/gh/n00bcodr/Jellyfish/mobile-episode-grid.css"); */
+
+.layout-mobile #childrenContent .itemsContainer.vertical-list:has(> .listItem[data-type="Episode"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7em;
+}
+
+/* Screens narrower than 360px get one column. */
+@media (max-width: 22.49em) {
+    .layout-mobile #childrenContent .itemsContainer.vertical-list:has(> .listItem[data-type="Episode"]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 43.75em) {
+    .layout-mobile #childrenContent .itemsContainer.vertical-list:has(> .listItem[data-type="Episode"]) {
+        grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
+    }
+}
+
+/* Each row becomes a card: thumbnail edge to edge, title and details below. Cards in a row share
+   one height. The theme's hover lift is switched off, as it sticks to the last card tapped. */
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--rounded-cards) !important;
+    background: color-mix(in srgb, #fff 6%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 7%, transparent) !important;
+    translate: none !important;
+}
+
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItem-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: start !important;
+    width: 100%;
+    min-width: 0;
+}
+
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItemImage {
+    grid-area: 1 / 1 / 2 / -1;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16 / 9;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background-size: cover !important;
+    background-position: center;
+}
+
+/* The text spans the whole card; the More button sits over the end of the title lines. */
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItemBody {
+    grid-area: 2 / 1 / 3 / -1;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: .5em .65em .5em !important;
+}
+
+/* Titles get up to two lines; a short title leaves no empty line under it. */
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItemBody > .listItemBodyText:first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    padding-inline-end: 1.5em;
+    white-space: normal;
+    font-size: .9em;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Run time, rating and "Ends at". Jellyfin hides this line on narrow screens, where a row has no
+   room for it. */
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItemMediaInfo {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: .15em .6em;
+    margin-top: .35em;
+    padding-inline-end: 1.9em;   /* clear of the More button */
+    font-size: .76em;
+}
+
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItemMediaInfo .mediaInfoItem {
+    margin: 0;
+}
+
+/* Jellyfin also hides "Ends at" on narrow screens; here it wraps onto its own line when needed. */
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItemMediaInfo .endsAt {
+    display: block !important;
+}
+
+/* Synopsis: three lines under the details; the episode's own page has the rest. Jellyfin has two
+   copies and shows one or the other by screen width: only the one under the row is used here. */
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItem-overview {
+    display: none !important;
+}
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listItem-bottomoverview {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    margin: 0 .85em .85em;   /* lines up with the title: this text is smaller */
+    padding: 0;
+    white-space: normal;
+    font-size: .76em;
+    line-height: 1.35;
+}
+
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listViewUserDataButtons {
+    grid-area: 2 / 2 / 3 / 3;
+    z-index: 1;
+    padding: .25em .1em 0 0;
+}
+
+.layout-mobile #childrenContent .vertical-list > .listItem[data-type="Episode"] .listViewUserDataButtons .listItemButton {
+    margin: 0;
+    padding: .25em;
+}

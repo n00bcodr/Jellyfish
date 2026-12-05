@@ -359,6 +359,18 @@ Styles the plugin's header "More" menu, the active-streams panel, form-control f
 ----
 </p>
 
+**Episode grid on phones**
+\
+Season pages in the mobile layout show episodes as a grid with large thumbnails instead of small rows: two columns on a phone held upright (one below 360px wide), more on wider screens, with run time, rating, end time and a three-line synopsis under each title. Import it **after** `theme.css`.
+
+``` css
+@import url("https://cdn.jsdelivr.net/gh/n00bcodr/Jellyfish/mobile-episode-grid.css");
+```
+
+<p align="center">
+----
+</p>
+
 **Text Instead of Icons**
 \
 \
