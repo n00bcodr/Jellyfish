@@ -10,6 +10,16 @@ a:has([data-testid="FavoriteIcon"]) { display: none !important; }
     display: none;
 }
 
+/* No poster on mobile item pages that have a backdrop, and the title and buttons use the full
+   width. Applies to portrait posters and playlist covers on pages with a Play button: person
+   pages, square album art, episode thumbnails and pages without a backdrop keep their picture. */
+.layout-mobile #itemDetailPage:has(> .itemBackdrop[style*="background-image"]):has(.mainDetailButtons .btnPlay:not(.hide)):is(:has(.detailImageContainer .card.portraitCard), :has(.listItem[data-playlistitemid])) .detailImageContainer {
+    display: none;
+}
+.layout-mobile #itemDetailPage:has(> .itemBackdrop[style*="background-image"]):has(.mainDetailButtons .btnPlay:not(.hide)):is(:has(.detailImageContainer .card.portraitCard), :has(.listItem[data-playlistitemid])) :is(.infoWrapper, .mainDetailButtons) {
+    padding-inline: 0 !important;
+}
+
 /* High DPI */
 
 /* Adjustments for 2K monitors (e.g., 2000px width and above) */
