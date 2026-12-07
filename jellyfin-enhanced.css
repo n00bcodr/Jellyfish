@@ -1385,3 +1385,9 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
 .je-ls-icon-btn.je-ls-icon-btn.date:not(:hover):not(:focus-visible) {
     border-color: color-mix(in srgb, var(--je-ls-accent, var(--primary-accent-color)) 55%, transparent);
 }
+
+/* Download ring on artwork: the plugin draws it in fixed blue and purple. The icon or percentage
+   inside it still tells the states apart. */
+.je-arr-art .je-arr-art-bar.je-arr-art-bar {
+    stroke: var(--accent-text-color);
+}
