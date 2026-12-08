@@ -3237,6 +3237,381 @@ input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], 
     font-variant-numeric: tabular-nums;
     letter-spacing: .02em;
 }
+/* == Channel schedule (channel details page) ==
+   Jellyfin lists a channel's guide as bare two-line rows (time over title). Each day becomes a
+   panel and each programme one line: time column, then title. The list starts at the programme
+   that has not finished yet, so the very first row (on now, or next) is marked. */
+.itemDetailPage .programGuide > .verticalSection {
+    background: color-mix(in srgb, #fff 5%, transparent);
+    border: 1px solid var(--alt-accent-color);
+    border-radius: calc(var(--rounded-cards) + 6px);
+    padding: .4em .5em .5em;
+    margin: 0 0 1.2em;
+}
+.itemDetailPage .programGuide .sectionTitle {
+    margin: 0;
+    padding: .45em .7em .55em !important;
+    color: var(--accent-text-color);
+    font-size: 1.15em;
+}
+.itemDetailPage .programGuide .itemsContainer {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.itemDetailPage .programGuide .listItem {
+    box-sizing: border-box; /* with the padding inside, a row is exactly as wide as the panel */
+    width: 100%;
+    margin: 0 !important;
+    padding: .2em .4em .2em .7em !important;
+    min-height: 2.9em;
+    border: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, .07) !important;
+    border-radius: 10px !important;
+    text-align: start;
+}
+/* Rows stay inside their panel: no lift and drop shadow as on free-standing lists. */
+.itemDetailPage .programGuide .listItem:hover {
+    background: var(--accent-surface) !important;
+    translate: none !important;
+    box-shadow: none !important;
+}
+.itemDetailPage .programGuide .listItem:focus-visible {
+    background: var(--accent-surface-strong) !important;
+    box-shadow: inset 0 0 0 2px var(--primary-accent-color) !important;
+}
+.itemDetailPage .programGuide .listItemBody {
+    display: flex;
+    flex-direction: row !important;
+    align-items: baseline;
+    gap: 1em;
+    padding-block: .45em !important;
+}
+.itemDetailPage .programGuide .listItemBodyText:not(.secondary) {
+    flex: 0 0 4.2em;
+    color: var(--accent-text-color);
+    font-variant-numeric: tabular-nums;
+}
+.itemDetailPage .programGuide .listItemBodyText.secondary {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    opacity: 1;
+    font-size: 1em;
+}
+.itemDetailPage .programGuide > .verticalSection:first-child .listItem:first-child {
+    background: var(--accent-surface-strong) !important;
+    box-shadow: inset 3px 0 0 var(--primary-accent-color) !important;
+}
+
+/* == Channel and programme details pages (Desktop) ==
+   Neither has backdrop art, so the usual tall hero is an empty slab above the content: it
+   shrinks to the height of the top bar. A channel page is recognised by its schedule, a
+   programme page by the Live TV placeholder icon behind its artwork. */
+.layout-desktop #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) > #itemBackdrop,
+.layout-desktop #itemDetailPage.itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) > #itemBackdrop {
+    height: 4.5rem !important;
+}
+/* Channel: Play, favourite and More sit on the title's line, and the schedule starts below it
+   (the title is positioned on its own and was printed over the first date). */
+.layout-desktop #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) .mainDetailButtons {
+    position: absolute !important;
+    right: 3.3% !important;
+    top: calc(5em + 3.2rem) !important;
+    margin: 0 !important;
+}
+.layout-desktop #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) .programGuideSection {
+    margin-top: 3.5rem;
+}
+.layout-desktop #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) .nameContainer {
+    max-width: 60%;
+}
+/* Programme: air time, channel number and channel name as chips at the top of the description
+   panel, lined up with its text. */
+.layout-desktop #itemDetailPage.itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo.itemMiscInfo-secondary {
+    /* The row starts 0.4 units right of the panel; this puts the first chip over the text. */
+    margin-left: calc(20px - .4 * var(--detail-unit)) !important;
+}
+.layout-tv #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo.itemMiscInfo-secondary {
+    margin-left: 20px !important;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo-secondary {
+    gap: .5em;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo-secondary .mediaInfoItem {
+    margin: 0 !important;
+    padding: .25em .8em;
+    border: 1px solid var(--alt-accent-color);
+    border-radius: 100px;
+    background: color-mix(in srgb, #fff 6%, transparent);
+    font-variant-numeric: tabular-nums;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo-secondary a.mediaInfoItem {
+    background: var(--accent-surface-strong);
+    border-color: var(--primary-accent-color);
+    color: var(--accent-text-color);
+}
+/* A remote's focus is a ring: the usual scale-up would cover the chip beside it. */
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo-secondary a.mediaInfoItem.show-focus:focus {
+    transform: none !important;
+    box-shadow: 0 0 0 2px var(--primary-accent-color);
+}
+/* Nothing follows the description on a programme, so the empty section below it has no tint
+   (with the short hero it showed as a stripe across the window). */
+.layout-desktop #itemDetailPage.itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailPageSecondaryContainer {
+    background: transparent !important;
+}
+.layout-desktop #itemDetailPage.itemDetailPage.itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSectionContent {
+    padding: 3.5em 20px .6em !important;
+}
+
+/* == Record buttons (programme page) ==
+   Jellyfin drops Record under the description as a wide accent block, its label pushed to the
+   left. It becomes a compact button beside Play, which stays the one accent-filled action. */
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection {
+    position: relative;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields,
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields .recordingFields,
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields-buttons:not(.hide) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5em;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields.hide {
+    display: none;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection .recordingFields,
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection .recordingFields-buttons {
+    margin: 0 !important;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45em;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 1.15em !important;
+    border: 1px solid var(--alt-accent-color) !important;
+    border-radius: var(--rounded-cards) !important;
+    background: color-mix(in srgb, #fff 10%, transparent) !important;
+    color: #fff !important;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton:hover,
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton.show-focus:focus {
+    background: var(--accent-surface-strong) !important;
+    border-color: var(--primary-accent-color) !important;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton > span {
+    margin: 0 !important;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .manageRecordingButton {
+    margin: 0 !important;
+}
+
+/* Desktop: on the title's line, ending where the panel does. Play and More keep the far right
+   when the programme has them, and the record buttons make room. */
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .mainDetailButtons {
+    position: absolute !important;
+    right: 3.3% !important;
+    top: calc(5em + 3.2rem) !important;
+    margin: 0 !important;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields {
+    position: absolute;
+    top: 0;
+    right: var(--live-actions, 0px);
+    height: 3rem;
+    justify-content: flex-end;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.mainDetailButtons .btnPlay:not(.hide)) {
+    --live-actions: 4.2rem;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.mainDetailButtons .btnMoreCommands:not(.hide)) {
+    --live-actions: 4.2rem;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.mainDetailButtons .btnPlay:not(.hide)):has(.mainDetailButtons .btnMoreCommands:not(.hide)) {
+    --live-actions: 7.8rem;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .nameContainer {
+    max-width: 55%;
+}
+/* Narrower windows seat the ribbon a little higher, so Play comes down to the title's line.
+   The channel page shares the position. */
+@media (max-width: 1599px) {
+    .layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .mainDetailButtons,
+    .layout-desktop #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) .mainDetailButtons {
+        top: calc(5em + 3.55rem) !important;
+    }
+}
+
+/* Series settings / Settings become gears, so a series' controls fit one row. The label stays
+   for screen readers. */
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .manageRecordingButton:not(.hide) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.6em;
+    height: 2.6em;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border-radius: var(--rounded-cards) !important;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .manageRecordingButton::before {
+    content: "\e8b8"; /* settings */
+    font-family: "Material Icons";
+    font-size: 1.35em;
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .manageRecordingButton .manageButtonText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields-buttons:not(.hide),
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields,
+#itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields .recordingFields {
+    flex-wrap: nowrap;
+}
+/* Tablets and small windows have no room for four labels beside the title: icons only. */
+@media (max-width: 1099px) {
+    .layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)) .recordingFields .recordingButton {
+        width: 2.9em !important;
+        padding: 0 !important;
+    }
+    .layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)) .recordingButton .buttonText {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+@media (max-width: 1599px) {
+    .layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)) .nameContainer {
+        max-width: 35%;
+    }
+}
+
+/* Play and its neighbours are as tall as the record buttons, and the programme panel and its
+   chips start a little lower, so nothing on the title's line touches the panel. */
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .mainDetailButtons .detailButton,
+.layout-desktop #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) .mainDetailButtons .detailButton {
+    height: 2.7rem;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSectionContent {
+    margin-top: calc(40px + .8rem) !important;
+}
+.layout-desktop #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo.itemMiscInfo-secondary {
+    margin-top: calc(1em + .8rem) !important;
+}
+
+/* Phone and TV: directly under the title block; beside Play when there is one. */
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields,
+.layout-tv #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields {
+    order: -1;
+    margin-bottom: .9em !important;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields,
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields-buttons:not(.hide),
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .detailSection > .recordingFields .recordingFields {
+    justify-content: center;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer.hide):has(.mainDetailButtons .btnPlay:not(.hide)) .mainDetailButtons {
+    justify-content: flex-start;
+    padding-left: calc(50% - 6.5rem) !important;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer.hide):has(.mainDetailButtons .btnPlay:not(.hide)) .detailSection > .recordingFields {
+    position: absolute;
+    z-index: 2; /* above the ribbon, which would take the tap */
+    bottom: calc(100% + 1.75em);
+    left: calc(50% - 1.5rem);
+    margin: 0 !important;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton {
+    height: 37px !important; /* Play's height */
+}
+/* A series on a phone: one full-width row, Play first and the record buttons sharing the rest. */
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .mainDetailButtons {
+    justify-content: flex-start;
+    padding-left: 7px !important;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .detailSection > .recordingFields {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 1.9em); /* level with Play at this smaller text size */
+    left: 3.6rem;
+    right: 0;
+    margin: 0 !important;
+    font-size: .9em;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .detailSection > .recordingFields .recordingFields,
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .recordingFields-buttons:not(.hide),
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .recordingFields-buttons > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: .35em;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .recordingFields .recordingButton {
+    width: 100% !important;
+    padding: 0 .4em !important;
+}
+/* Once something is scheduled the labels are longer ("Cancel series"): two lines, not cut off. */
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .recordingButton .buttonText {
+    white-space: normal;
+    line-height: 1.1;
+}
+
+.layout-tv #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.mainDetailButtons .btnPlay:not(.hide)) .detailSection > .recordingFields {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 3.2em);
+    left: 5.4em;
+    margin: 0 !important;
+}
+
+/* == Channel and programme details pages (Mobile) ==
+   A channel's hero is its logo blown up, right above the same logo as the poster. */
+.layout-mobile #itemDetailPage.itemDetailPage:has(.programGuideSection:not(.hide)) > #itemBackdrop {
+    height: 4.5rem !important;
+    visibility: hidden;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .itemMiscInfo-secondary {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .4em;
+    margin-left: 0 !important;
+}
+
+/* == Channels tab ==
+   Channel logos are mostly flat artwork of very different shapes: each gets the same tile. */
+.card[data-type="TvChannel"] .cardScalable {
+    background: color-mix(in srgb, #fff 5%, transparent);
+    border-radius: var(--rounded-cards);
+}
+/* Legacy layouts draw the logo as a background image, the Modern layout as an <img>. */
+.card[data-type="TvChannel"] .cardImageContainer {
+    box-sizing: border-box;
+    background-origin: content-box;
+    background-size: contain !important;
+    padding: 6%;
+}
+.card[data-type="TvChannel"] .cardImageContainer img {
+    box-sizing: border-box;
+    padding: 6%;
+}
+.card[data-type="TvChannel"] .cardImageContainer:has(img) {
+    padding: 0;
+}
+
 /* ~~~~~~~~~~~~~~~~~~~~ BACKDROP SUPPORT ~~~~~~~~~~~~~~~~~~~~ */
 /* Styles that apply when item backdrops (background images) are enabled and visible. */
 
