@@ -1004,6 +1004,13 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
     color: var(--accent-text-color) !important;
 }
 
+/* Download cards: the plugin fills "Downloading" and "Processing" chips with the accent and keeps
+   the label white. The status is only in the inline colour, so the fixed ones (orange, green, red,
+   grey) are excluded and the accent-filled chips are what remains. */
+.je-download-badge[style*="background"]:not([style*="#ff9800"], [style*="#4caf50"], [style*="#f44336"], [style*="128,128,128"]) {
+    color: var(--text-color);
+}
+
 /* "Approve with options" next to Approve / Decline: the theme's faint round button. */
 .je-request-options-btn.je-request-options-btn {
     background: var(--alt-accent-color);
@@ -1384,10 +1391,4 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
    chips keep their colours, which show how soon a title leaves. */
 .je-ls-icon-btn.je-ls-icon-btn.date:not(:hover):not(:focus-visible) {
     border-color: color-mix(in srgb, var(--je-ls-accent, var(--primary-accent-color)) 55%, transparent);
-}
-
-/* Download ring on artwork: the plugin draws it in fixed blue and purple. The icon or percentage
-   inside it still tells the states apart. */
-.je-arr-art .je-arr-art-bar.je-arr-art-bar {
-    stroke: var(--accent-text-color);
 }
