@@ -3536,8 +3536,18 @@ input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], 
     left: calc(50% - 1.5rem);
     margin: 0 !important;
 }
-.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton {
-    height: 37px !important; /* Play's height */
+/* Record is placed from the description's edge, so Play and its row must not change with the
+   width: wider phones otherwise get a taller Play and extra space under the row. */
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .recordingFields .recordingButton,
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .mainDetailButtons .btnPlay {
+    height: 37px !important;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .mainDetailButtons .btnPlay {
+    margin-block: 0 !important;
+    padding: 0 12px !important;
+}
+.layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv) .mainDetailButtons {
+    margin-bottom: 0 !important;
 }
 /* A series on a phone: one full-width row, Play first and the record buttons sharing the rest. */
 .layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .mainDetailButtons {
@@ -3547,7 +3557,7 @@ input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], 
 .layout-mobile #itemDetailPage:has(.detailImageContainer .cardImageIcon.live_tv):has(.recordSeriesContainer:not(.hide)):has(.mainDetailButtons .btnPlay:not(.hide)) .detailSection > .recordingFields {
     position: absolute;
     z-index: 2;
-    bottom: calc(100% + 1.9em); /* level with Play at this smaller text size */
+    bottom: calc(100% + 1.944em); /* the same 1.75em, at this smaller text size */
     left: 3.6rem;
     right: 0;
     margin: 0 !important;
