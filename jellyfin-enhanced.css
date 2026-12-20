@@ -1392,3 +1392,17 @@ html:not(.layout-tv) .jellyseerr-sort-menu.actionSheet {
 .je-ls-icon-btn.je-ls-icon-btn.date:not(:hover):not(:focus-visible) {
     border-color: color-mix(in srgb, var(--je-ls-accent, var(--primary-accent-color)) 55%, transparent);
 }
+
+/* Media Tags admin tab: its stylesheet hardcodes Jellyfin blue (#00a4dc) for the selected sub-tab's
+   text and for selected controls. Follow the palette instead. The doubled class outranks the
+   plugin's own rule, which loads after the theme. */
+.je-tag-admin.je-tag-admin {
+    --je-ta-accent-text: var(--accent-text-color);
+    --je-ta-selected-bg: var(--accent-surface-strong);
+}
+/* The sub-tab pills: the selected one filled and in white, so it reads on grey accents too. */
+.je-tag-admin .je-ta-tab[aria-selected="true"] {
+    background: var(--accent-surface-strong);
+    border-color: var(--primary-accent-color);
+    color: #fff;
+}
