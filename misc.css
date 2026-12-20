@@ -12,11 +12,13 @@ a:has([data-testid="FavoriteIcon"]) { display: none !important; }
 
 /* No poster on mobile item pages that have a backdrop, and the title and buttons use the full
    width. Applies to portrait posters and playlist covers on pages with a Play button: person
-   pages, square album art, episode thumbnails and pages without a backdrop keep their picture. */
-.layout-mobile #itemDetailPage:has(> .itemBackdrop[style*="background-image"]):has(.mainDetailButtons .btnPlay:not(.hide)):is(:has(.detailImageContainer .card.portraitCard), :has(.listItem[data-playlistitemid])) .detailImageContainer {
+   pages, square album art, episode thumbnails and pages without a backdrop keep their picture.
+   .lazy-hidden is on the backdrop while its image downloads, before the background-image is set:
+   without it the poster shows for that moment and then disappears. */
+.layout-mobile #itemDetailPage:has(> .itemBackdrop:is(.lazy-hidden, [style*="background-image"])):has(.mainDetailButtons .btnPlay:not(.hide)):is(:has(.detailImageContainer .card.portraitCard), :has(.listItem[data-playlistitemid])) .detailImageContainer {
     display: none;
 }
-.layout-mobile #itemDetailPage:has(> .itemBackdrop[style*="background-image"]):has(.mainDetailButtons .btnPlay:not(.hide)):is(:has(.detailImageContainer .card.portraitCard), :has(.listItem[data-playlistitemid])) :is(.infoWrapper, .mainDetailButtons) {
+.layout-mobile #itemDetailPage:has(> .itemBackdrop:is(.lazy-hidden, [style*="background-image"])):has(.mainDetailButtons .btnPlay:not(.hide)):is(:has(.detailImageContainer .card.portraitCard), :has(.listItem[data-playlistitemid])) :is(.infoWrapper, .mainDetailButtons) {
     padding-inline: 0 !important;
 }
 
