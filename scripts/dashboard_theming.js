@@ -186,23 +186,64 @@
     return [...seen];
   }
 
-  // jsDelivr keeps a file at its edge for up to 12 hours, so a browser "reload" alone can still return the old
-  // copy. Ask jsDelivr to drop it first (only for this theme's own repository), then download every file
-  // bypassing the browser cache.
+  // The same file straight from GitHub, which is what jsDelivr should be serving. jsDelivr URLs look like
+  // /gh/<owner>/<repo>[@ref]/<path>; without a ref it serves the default branch, so HEAD is the match.
+  function githubRawUrl(cdnUrl) {
+    const m = new URL(cdnUrl).pathname.match(/^\/gh\/([^/]+)\/([^/@]+)(?:@([^/]+))?\/(.+)$/);
+    return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3] || 'HEAD'}/${m[4]}` : null;
+  }
+
+  async function fetchText(url, init) {
+    const res = await fetch(url, init);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.text();
+  }
+
+  // jsDelivr keeps a file at its edge for up to 12 hours, and allows only a few purges per file, so purging
+  // everything wastes that allowance. Instead each of this theme's own files is compared with GitHub and only
+  // the ones that differ are purged. Every file is then downloaded again bypassing the browser cache.
+  // Per file the outcome is one of: current (already up to date), purged, throttled (stale, but jsDelivr
+  // refused the purge), stale (purged, but the CDN still serves the old copy), failed.
+  async function refreshFile(url) {
+    const own = OWN_FILES.test(url);
+    const rawUrl = own ? githubRawUrl(url) : null;
+    const get = () => fetchText(url, { cache: 'reload', mode: 'cors' });
+    const raw = async () => fetchText(rawUrl, { cache: 'reload', mode: 'cors' });
+    let outcome = 'current';
+    try {
+      if (own) {
+        let stale = true; // if GitHub cannot be read, purge to be safe
+        if (rawUrl) {
+          try { stale = (await Promise.all([get(), raw()])).reduce((a, b) => a !== b); } catch (e) { stale = true; }
+        }
+        if (stale) {
+          const purge = await fetch('https://purge.jsdelivr.net/' + new URL(url).pathname.slice(1), { mode: 'cors' }).then(r => r.json());
+          const throttled = Object.values(purge.paths || {}).some(p => p.throttled);
+          outcome = throttled ? 'throttled' : 'purged';
+        }
+      }
+      const fresh = await get(); // downloads it again, bypassing the browser cache
+      if (outcome === 'purged' && rawUrl) {
+        try { if (fresh !== await raw()) outcome = 'stale'; } catch (e) { /* GitHub unreadable: keep "purged" */ }
+      }
+    } catch (e) {
+      outcome = 'failed';
+    }
+    return { url, outcome };
+  }
+
   async function purgeAndRefetch(files) {
-    const own = files.filter(u => OWN_FILES.test(u));
-    const purged = await Promise.all(own.map(url =>
-      fetch('https://purge.jsdelivr.net/' + new URL(url).pathname.slice(1), { mode: 'cors' })
-        .then(r => r.json())
-        .then(j => Object.values(j.paths || {}).every(p => !p.throttled) ? 'ok' : 'throttled')
-        .catch(() => 'failed')));
-    const refetched = await Promise.all(files.map(url =>
-      fetch(url, { cache: 'reload', mode: 'cors' }).then(r => r.ok).catch(() => false)));
+    const results = await Promise.all(files.map(refreshFile));
+    // File names for the message; the same file under two spellings of the repo name counts once.
+    const by = o => [...new Map(results.filter(r => r.outcome === o)
+      .map(r => { const n = r.url.replace(/^.*\/gh\/[^/]+\/[^/]+\//, ''); return [n.toLowerCase(), n]; })).values()];
     return {
       files: files.length,
-      purged: purged.filter(r => r === 'ok').length,
-      throttled: purged.filter(r => r === 'throttled').length,
-      failed: purged.filter(r => r === 'failed').length + refetched.filter(ok => !ok).length
+      current: files.length - ['purged', 'throttled', 'stale', 'failed'].reduce((n, o) => n + by(o).length, 0),
+      purged: by('purged').length,
+      throttled: by('throttled'),
+      stale: by('stale'),
+      failed: by('failed')
     };
   }
 
@@ -210,14 +251,15 @@
   async function refreshAllThemeCaches() {
     const work = (async () => purgeAndRefetch(await crawlThemeFiles(await rootThemeUrls())))();
     const timeout = new Promise(r => setTimeout(() => r(null), 8000));
-    return (await Promise.race([work, timeout])) || { files: 0, purged: 0, throttled: 0, failed: 0, timedOut: true };
+    return (await Promise.race([work, timeout])) || { files: 0, current: 0, purged: 0, throttled: [], stale: [], failed: [], timedOut: true };
   }
 
   function describeRefresh(r) {
     if (r.timedOut) return 'Refresh timed out; reloading anyway.';
-    const parts = [`Refreshed ${r.files} theme file${r.files === 1 ? '' : 's'}`];
-    if (r.throttled) parts.push(`${r.throttled} purge${r.throttled === 1 ? '' : 's'} throttled by jsDelivr, try again in a minute`);
-    if (r.failed) parts.push(`${r.failed} failed`);
+    const parts = [`${r.files} theme file${r.files === 1 ? '' : 's'}: ${r.current} already current, ${r.purged} purged`];
+    if (r.throttled.length) parts.push(`${r.throttled.join(', ')} still old on jsDelivr, its purge limit is reached (try again later)`);
+    if (r.stale.length) parts.push(`${r.stale.join(', ')} purged but jsDelivr still serves the old copy for now`);
+    if (r.failed.length) parts.push(`${r.failed.length} failed`);
     return parts.join('; ') + '.';
   }
 
@@ -277,9 +319,9 @@
         const result = await refreshAllThemeCaches();
         const message = describeRefresh(result);
         console.log('[Jellyfish Theme]', message, result);
-        label.textContent = ' ' + (result.timedOut ? 'Timed out' : `Refreshed ${result.files} files`);
-        showToast(message, 5000);
-        await new Promise(r => setTimeout(r, 1800)); // long enough to read, then reload
+        label.textContent = ' ' + (result.timedOut ? 'Timed out' : `${result.purged} purged, ${result.current} current`);
+        showToast(message, 6000);
+        await new Promise(r => setTimeout(r, 2800)); // long enough to read, then reload
       } catch (e) {
         console.warn('[Jellyfish Theme] Refresh failed, reloading anyway:', e);
       } finally {
