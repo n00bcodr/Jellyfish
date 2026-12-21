@@ -164,13 +164,16 @@
     btn.id = BUTTON_ID;
     btn.type = 'button';
     // State classes are dropped: while a scan runs the native button is Mui-disabled
-    // (pointer-events: none), and a copy would stay unclickable for good.
+    // (pointer-events: none) and Mui-loading / MuiButton-loading* (which hides its start icon), and a
+    // copy would stay unclickable and iconless for good.
     btn.className = (scanBtn?.className || '').split(/\s+/)
-      .filter(c => c && !/^Mui-(disabled|focusVisible|focused|active|selected)$/.test(c)).join(' ') ||
+      .filter(c => c && !/^Mui-(disabled|focusVisible|focused|active|selected)$/.test(c) && !/loading/i.test(c)).join(' ') ||
       "MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-containedPrimary MuiButton-sizeMedium MuiButton-containedSizeMedium MuiButton-colorPrimary";
-    const iconClass = scanBtn?.querySelector('.MuiButton-startIcon')?.className ||
+    // The icon is the native one's only when that is a plain MUI icon: during a scan it can hold a spinner instead.
+    const nativeSvg = scanBtn?.querySelector('.MuiButton-startIcon > svg.MuiSvgIcon-root');
+    const iconClass = (nativeSvg && nativeSvg.parentElement.className) ||
       "MuiButton-icon MuiButton-startIcon MuiButton-iconSizeMedium";
-    const svgClass = scanBtn?.querySelector('svg')?.getAttribute('class') ||
+    const svgClass = (nativeSvg && nativeSvg.getAttribute('class')) ||
       "MuiSvgIcon-root MuiSvgIcon-fontSizeMedium";
     btn.style.display = 'flex';
     btn.style.alignItems = 'center';
