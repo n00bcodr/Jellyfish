@@ -10,7 +10,8 @@
 
 // What it does:
 // - Loads theme.css (and anything else in DEFAULT_THEME_URLS) when you open the dashboard.
-// - Adds a "Refresh Theme" button to the dashboard (re-fetches the theme without cache).
+// - Adds a "Refresh Theme" button to the dashboard that clears every cache it can reach: it purges the theme's
+//   files on jsDelivr, follows their @imports (and the server's Custom CSS), and re-downloads them uncached.
 // - Adds an editable "Dashboard Theme CSS URLs" box on Dashboard > Branding (saved per browser).
 
 (() => {
@@ -45,7 +46,26 @@
   const EXTRA_CSS = ``;
 
   // Show notification using Jellyfin's built-in system
+  // A small message at the bottom of the screen. Jellyfin 12 has no pop-up we can rely on, and the dashboard
+  // reloads right after a refresh, so this stays visible across that short wait.
+  function showToast(message, ms = 4000) {
+    document.getElementById('jellyfish-theme-toast')?.remove();
+    const toast = document.createElement('div');
+    toast.id = 'jellyfish-theme-toast';
+    toast.setAttribute('role', 'status');
+    toast.textContent = message;
+    toast.style.cssText = 'position:fixed;left:50%;bottom:2em;transform:translateX(-50%);z-index:100000;' +
+      'max-width:min(90vw,34em);padding:.8em 1.4em;border-radius:1em;font-weight:600;text-align:center;' +
+      'background:var(--primary-accent-color,#00a4dc);color:var(--text-color,#fff);box-shadow:0 6px 24px rgba(0,0,0,.4);';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), ms);
+  }
+
   function showNotification(message) {
+    // Jellyfin 12 has no pop-up we can rely on, so the Branding panel also shows the message in a line of its own.
+    const status = document.getElementById('jellyfish-theme-status');
+    if (status) status.textContent = message;
+    else showToast(message);
     try {
       if (window.Dashboard?.alert) {
         window.Dashboard.alert(message);
@@ -118,29 +138,87 @@
     document.head.appendChild(style);
   }
 
-  // Every jsDelivr theme file this page loads: the dashboard script's own list plus the
-  // stylesheets and @imports of the server's Custom CSS (read at the first level; imports of
-  // cross-origin sheets can't be read any deeper).
-  function themeFileUrls() {
-    const urls = new Set(getThemeUrls());
-    const add = href => {
-      if (href && /cdn\.jsdelivr\.net\/gh\/n00bcodr\//i.test(href)) urls.add(href.split('?')[0]);
-    };
-    const walk = sheet => {
-      try {
-        for (const rule of sheet.cssRules) {
-          if (rule.type === CSSRule.IMPORT_RULE) { add(rule.href); if (rule.styleSheet) walk(rule.styleSheet); }
-        }
-      } catch (e) { /* cross-origin sheet: rules not readable */ }
-    };
-    for (const sheet of document.styleSheets) { add(sheet.href); walk(sheet); }
-    return [...urls];
+  const OWN_FILES = /^https:\/\/cdn\.jsdelivr\.net\/gh\/n00bcodr\//i;
+  const MAX_FILES = 80;   // safety cap for the import crawl
+  const MAX_DEPTH = 5;
+
+  // Every @import target in a piece of CSS (comments are ignored: "@import" in a comment is not a file).
+  function importsIn(css, baseUrl) {
+    const urls = [];
+    const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of clean.matchAll(/@import\s+(?:url\(\s*)?(["']?)([^"')\s;]+)\1\s*\)?/gi)) {
+      if (/[()]/.test(m[2])) continue; // a malformed or nested url( is not a file name
+      try { urls.push(new URL(m[2], baseUrl).href); } catch (e) { /* not a usable URL */ }
+    }
+    return urls;
   }
 
-  // cache: 'reload' bypasses the browser's cached copy and stores the new response for that URL.
-  function refetchThemeFiles() {
-    return Promise.all(themeFileUrls().map(url =>
-      fetch(url, { cache: 'reload', mode: 'cors' }).catch(e => console.warn('Theme refresh failed for', url, e))));
+  // The stylesheets to start from: this script's own list, the server's Custom CSS (what Branding saved,
+  // which is what every other page of Jellyfin loads), and the sheets already on the page.
+  async function rootThemeUrls() {
+    const roots = new Set(getThemeUrls());
+    try {
+      const client = window.ApiClient;
+      const config = await client.getJSON(client.getUrl('System/Configuration/branding'));
+      importsIn(config?.CustomCss || '', location.href).forEach(u => roots.add(u));
+    } catch (e) { console.warn('[Jellyfish Theme] Could not read the server Custom CSS:', e); }
+    for (const sheet of document.styleSheets) if (sheet.href) roots.add(sheet.href);
+    return [...roots].map(u => u.split('?')[0]).filter(u => /^https?:/i.test(u) && !u.startsWith(location.origin));
+  }
+
+  // Follows @import lines through the files themselves (the browser cannot read the rules of a cross-origin
+  // sheet), one level at a time so each level downloads in parallel.
+  async function crawlThemeFiles(roots) {
+    const seen = new Set(roots);
+    let level = [...roots];
+    for (let depth = 0; level.length && depth < MAX_DEPTH && seen.size < MAX_FILES; depth++) {
+      const found = await Promise.all(level.map(async url => {
+        try {
+          const res = await fetch(url, { mode: 'cors' });
+          return res.ok ? importsIn(await res.text(), url) : [];
+        } catch (e) { return []; }
+      }));
+      level = [];
+      for (const url of found.flat().map(u => u.split('?')[0])) {
+        if (!seen.has(url) && seen.size < MAX_FILES) { seen.add(url); level.push(url); }
+      }
+    }
+    return [...seen];
+  }
+
+  // jsDelivr keeps a file at its edge for up to 12 hours, so a browser "reload" alone can still return the old
+  // copy. Ask jsDelivr to drop it first (only for this theme's own repository), then download every file
+  // bypassing the browser cache.
+  async function purgeAndRefetch(files) {
+    const own = files.filter(u => OWN_FILES.test(u));
+    const purged = await Promise.all(own.map(url =>
+      fetch('https://purge.jsdelivr.net/' + new URL(url).pathname.slice(1), { mode: 'cors' })
+        .then(r => r.json())
+        .then(j => Object.values(j.paths || {}).every(p => !p.throttled) ? 'ok' : 'throttled')
+        .catch(() => 'failed')));
+    const refetched = await Promise.all(files.map(url =>
+      fetch(url, { cache: 'reload', mode: 'cors' }).then(r => r.ok).catch(() => false)));
+    return {
+      files: files.length,
+      purged: purged.filter(r => r === 'ok').length,
+      throttled: purged.filter(r => r === 'throttled').length,
+      failed: purged.filter(r => r === 'failed').length + refetched.filter(ok => !ok).length
+    };
+  }
+
+  // Everything above, within a time limit so a slow network cannot leave the button hanging.
+  async function refreshAllThemeCaches() {
+    const work = (async () => purgeAndRefetch(await crawlThemeFiles(await rootThemeUrls())))();
+    const timeout = new Promise(r => setTimeout(() => r(null), 8000));
+    return (await Promise.race([work, timeout])) || { files: 0, purged: 0, throttled: 0, failed: 0, timedOut: true };
+  }
+
+  function describeRefresh(r) {
+    if (r.timedOut) return 'Refresh timed out; reloading anyway.';
+    const parts = [`Refreshed ${r.files} theme file${r.files === 1 ? '' : 's'}`];
+    if (r.throttled) parts.push(`${r.throttled} purge${r.throttled === 1 ? '' : 's'} throttled by jsDelivr, try again in a minute`);
+    if (r.failed) parts.push(`${r.failed} failed`);
+    return parts.join('; ') + '.';
   }
 
   function isDashboardDocument() {
@@ -184,13 +262,31 @@
         </svg>
       </span>
       Refresh Theme`;
+    let refreshing = false;
     btn.onclick = async () => {
+      if (refreshing) return; // a second press while it is working does nothing
+      refreshing = true;
       console.log("Jellyfin Theme Refreshed");
-      bumpThemeVersion();
-      // Re-download the theme files before reloading. The reload then finds the fresh copies in
-      // the browser cache, including the ones Custom CSS imports without a ?v= suffix.
-      await Promise.race([refetchThemeFiles(), new Promise(r => setTimeout(r, 5000))]);
-      window.location.reload();
+      const label = btn.lastChild;
+      const labelText = label.textContent;
+      label.textContent = ' Refreshing\u2026';
+      try {
+        bumpThemeVersion();
+        // Purge jsDelivr and re-download every theme file (and what they import) before reloading, so the
+        // reload finds fresh copies in the browser cache.
+        const result = await refreshAllThemeCaches();
+        const message = describeRefresh(result);
+        console.log('[Jellyfish Theme]', message, result);
+        label.textContent = ' ' + (result.timedOut ? 'Timed out' : `Refreshed ${result.files} files`);
+        showToast(message, 5000);
+        await new Promise(r => setTimeout(r, 1800)); // long enough to read, then reload
+      } catch (e) {
+        console.warn('[Jellyfish Theme] Refresh failed, reloading anyway:', e);
+      } finally {
+        // Always reload, and never leave the button stuck if the reload does not happen.
+        window.location.reload();
+        setTimeout(() => { refreshing = false; label.textContent = labelText; }, 3000);
+      }
     };
     return btn;
   }
@@ -371,9 +467,29 @@
       }
     };
 
+    // Same cache clearing as the dashboard's Refresh Theme button, but applied in place: reloading this page
+    // would show the Custom CSS box empty (see restoreBlankCustomCss).
+    const refreshButton = createJellyfinButton('Refresh Theme (clear caches)', false, 'sync');
+    refreshButton.onclick = async () => {
+      refreshButton.disabled = true;
+      bumpThemeVersion();
+      const result = await refreshAllThemeCaches();
+      applyNewTheme();
+      refreshButton.disabled = false;
+      showNotification(describeRefresh(result));
+    };
+
     buttonContainer.appendChild(saveButton);
     buttonContainer.appendChild(resetButton);
+    buttonContainer.appendChild(refreshButton);
     panel.appendChild(buttonContainer);
+
+    const status = document.createElement('p');
+    status.id = 'jellyfish-theme-status';
+    status.className = helperClass;
+    status.setAttribute('role', 'status');
+    status.style.minHeight = '1.5em';
+    panel.appendChild(status);
 
     // This box only themes the dashboard. Say so, and offer the way to theme everything else: the server's own
     // "Custom CSS code" box (below), with a button that adds the basic Jellyfish import to it.
