@@ -152,6 +152,69 @@ body :where(#reactRoot):has(#loginPage:not(.hide)) ~ :where(body:not(.libraryDoc
   font-weight: bold;
 }
 
+/* The Quick Connect code ("Enter code 123456 to login"): large and centred so it is easy to read and type
+   into another device. Jellyfin puts the whole sentence in one text node, so the sentence is enlarged,
+   not the digits alone. */
+#quickConnectAlert .formDialogContent {
+  max-width: none !important; /* Jellyfin caps this at 350px, which squeezes a large code */
+}
+#quickConnectAlert .dialogContentInner {
+  padding-block: clamp(2em, 8vh, 5em) !important;
+  /* Centre the content in the space the dialog has (it fills the screen on phones and portrait tablets). */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+#quickConnectAlert .text {
+  font-size: clamp(1.7rem, 5.5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-wrap: balance; /* even line lengths instead of a lone "login" on the last line */
+  max-width: 14em;
+  margin-inline: auto;
+}
+
+/* With scripts/quickconnect.js the digits are wrapped in .qc-code: the sentence shrinks and the code
+   becomes the focus, on its own line. */
+#quickConnectAlert .text:has(.qc-code) {
+  font-size: clamp(1.1rem, 3vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: .02em;
+  max-width: none; /* the 14em cap above is for the plain sentence; here the digits need the full width */
+  width: 100%;
+}
+#quickConnectAlert .qc-code {
+  display: block;
+  margin-block: .2em;
+  font-size: clamp(3.5rem, 19vw, 9rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: .12em;
+  text-indent: .12em; /* balances the trailing letter-spacing so the digits look centred */
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text-color, var(--primary-accent-color)); /* the readable accent on the dark panel */
+}
+
+#quickConnectAlert .formDialogHeader {
+  padding-block: clamp(1em, 3vh, 1.6em) !important;
+}
+#quickConnectAlert .formDialogHeaderTitle {
+  font-size: clamp(1.6rem, 4.5vw, 2.6rem) !important;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-align: center;
+}
+#quickConnectAlert .formDialogFooter .emby-button {
+  font-size: clamp(1rem, 2.6vw, 1.4rem);
+  padding: .8em 2.2em;
+}
+
 /* ~~~~~~~~~~~~~~~~~~~~ HIDING DEFAULT ELEMENTS ~~~~~~~~~~~~~~~~~~~~ */
 
 /* Hide the default header on the login page: Jellyfin 12's app bar only repeats the logo

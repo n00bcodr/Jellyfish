@@ -17,6 +17,10 @@ Here's a breakdown of what each script does:
 > [!Warning]
 > Only use this script if all your users are on visible on the login screen, this completely hides the username text input field, making it difficult to manual login.
 
+### [quickconnect.js](quickconnect.js)
+
+-  Shows the Quick Connect code large on its own line in the Quick Connect dialog. Jellyfin puts "Enter code 123456 to login" in a single piece of text, so CSS alone can only enlarge the whole sentence; this wraps the digits so [loginpage.css](../loginpage.css) can style them. Optional: without it the dialog still looks fine, just with the whole sentence enlarged.
+
 ### [pausescreen.js](pausescreen.js)
 
 > [!IMPORTANT]
