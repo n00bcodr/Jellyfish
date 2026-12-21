@@ -1,6 +1,6 @@
 /* Replace Logo with streamberry logo, this should be the last line in CSS */
 :root {
-    --logo: url("https://cdn.jsdelivr.net/gh/n00bcodr/jellyfish/logos/streamberry.png");
+    --logo: url("https://cdn.jsdelivr.net/gh/n00bcodr/Jellyfish/logos/streamberry.png");
 }
 
 .pageTitleWithDefaultLogo {

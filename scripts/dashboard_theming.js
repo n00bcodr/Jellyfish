@@ -23,7 +23,7 @@
 
   // Where the theme files are loaded from. Use a branch or tag ref (e.g. "jellyfish@some-branch")
   // to try a development version; this is the only line to change.
-  const THEME_BASE = "https://cdn.jsdelivr.net/gh/n00bcodr/jellyfish/";
+  const THEME_BASE = "https://cdn.jsdelivr.net/gh/n00bcodr/Jellyfish/";
 
   // Default theme URLs. You can also edit this list from Dashboard > Branding (see below).
   const DEFAULT_THEME_URLS = [
