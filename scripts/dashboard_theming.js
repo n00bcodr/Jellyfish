@@ -297,6 +297,10 @@
       "MuiSvgIcon-root MuiSvgIcon-fontSizeMedium";
     btn.style.display = 'flex';
     btn.style.alignItems = 'center';
+    // When the native icon is not rendered yet (right after a reload its button is still loading), the
+    // fallback classes have no styles of their own and the svg collapses to 0x0. Size it inline so the
+    // icon is always visible; a later pass swaps in the native classes once they exist.
+    const fallbackIcon = !nativeSvg;
     btn.innerHTML = `
       <span class="${iconClass}">
         <svg class="${svgClass}" focusable="false" aria-hidden="true" viewBox="0 0 24 24">
@@ -304,6 +308,12 @@
         </svg>
       </span>
       Refresh Theme`;
+    if (fallbackIcon) {
+      btn.dataset.fallbackIcon = '1';
+      const span = btn.firstElementChild, svg = span.firstElementChild;
+      span.style.cssText = 'display:inherit;margin-right:8px;margin-left:-4px';
+      svg.style.cssText = 'width:20px;height:20px;display:block;fill:currentColor';
+    }
     let refreshing = false;
     btn.onclick = async () => {
       if (refreshing) return; // a second press while it is working does nothing
@@ -339,7 +349,11 @@
     const scanBtn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Scan All Libraries');
     const container = scanBtn ? scanBtn.parentElement : null;
 
-    if (isMainDashboard && container && !buttonExists) {
+    if (isMainDashboard && buttonExists && buttonExists.dataset.fallbackIcon && scanBtn) {
+      // The native icon is rendered now: rebuild so the button matches its neighbours exactly.
+      const fresh = createRefreshButton(scanBtn);
+      if (!fresh.dataset.fallbackIcon) buttonExists.replaceWith(fresh);
+    } else if (isMainDashboard && container && !buttonExists) {
       container.appendChild(createRefreshButton(scanBtn));
     } else if (!isMainDashboard && buttonExists) {
       buttonExists.remove();
