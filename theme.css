@@ -3097,6 +3097,9 @@ body .MuiAppBar-root.MuiAppBar-root:has(~ * #editItemMetadataPage) {
 .selectContainer select.emby-select-withcolor {
     height: var(--select-h);
     box-sizing: border-box;
+    padding-top: 0;      /* the fixed height left ~19px for a ~22px Quicksand line box, clipping descenders (y, g, p) */
+    padding-bottom: 0;
+    line-height: normal;
 }
 .selectContainer .selectArrowContainer {
     top: auto;
