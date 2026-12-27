@@ -91,6 +91,16 @@ body .backdropContainer:has(~ * #loginPage:not(.hide)) {
     will-change: transform, box-shadow;
 }
 
+/* Jellyfin clips each card to a 15px rounded square (overflow:hidden + contain), which cuts the
+   circle's drop shadow into a flat-edged block. Let the shadow paint outside the card. */
+#loginPage .squareCard,
+#loginPage .cardBox,
+#loginPage .cardScalable,
+#loginPage .cardContent {
+    overflow: visible !important;
+    contain: none !important;
+}
+
 /* Removes default background/shadow from the card padder to let image styles show. */
 #loginPage .cardPadder {
     background: none !important;
@@ -101,6 +111,12 @@ body .backdropContainer:has(~ * #loginPage:not(.hide)) {
 #loginPage .squareCard:hover .cardImageContainer {
     transform: scale(0.98) !important;
     box-shadow: 0 0 15px rgba(255, 255, 255, 0.4), 0 0 50px var(--primary-accent-color) !important;
+}
+
+/* Jellyfin's focus border on the (rounded-square) card box would sit around the circle's own ring. */
+#loginPage .squareCard:focus-within .cardScalable {
+    border-color: transparent !important;
+    box-shadow: none !important;
 }
 
 #loginPage .squareCard:focus-within .cardImageContainer {
