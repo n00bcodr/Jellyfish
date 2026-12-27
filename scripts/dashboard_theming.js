@@ -314,6 +314,8 @@
       span.style.cssText = 'display:inherit;margin-right:8px;margin-left:-4px';
       svg.style.cssText = 'width:20px;height:20px;display:block;fill:currentColor';
     }
+    // The copied class can carry opacity:0 from the loading state
+    btn.querySelector('.MuiButton-startIcon').style.opacity = '1';
     let refreshing = false;
     btn.onclick = async () => {
       if (refreshing) return; // a second press while it is working does nothing
