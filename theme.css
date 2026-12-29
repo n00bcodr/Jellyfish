@@ -5163,11 +5163,19 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
     gap: .5em;
     margin-top: 1em;
 }
+#jellyfish-theme-list .jellyfish-theme-buttons .emby-button {
+    margin: 0;
+    gap: .4em;
+}
+#jellyfish-theme-list .jellyfish-theme-buttons .emby-button:not(.button-submit) {
+    background: rgba(255, 255, 255, .1) !important;
+    color: #fff !important;
+}
 #jellyfish-theme-list .jellyfish-theme-dim {
     opacity: .6;
 }
-#jellyfish-theme-status {
-    min-height: 1.5em;
+#jellyfish-theme-status:empty {
+    margin: 0;
 }
 #jellyfish-theme-note {
     margin-top: 1.2em;

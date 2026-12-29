@@ -462,6 +462,7 @@
   // blank box and wipe it. Once per visit, if the box is empty, put the server's CSS back in it (through the native
   // setter and an input event, so the form's state follows) and leave it alone after that.
   let restoredBrandingVisit = false;
+  let customCssReady = Promise.resolve(); // settles once the box above holds the saved CSS
   async function restoreBlankCustomCss() {
     if (restoredBrandingVisit) return;
     const box = document.querySelector('textarea[name="CustomCss"]');
@@ -482,6 +483,10 @@
     }
   }
 
+  function customCssHasJellyfish() {
+    return /jellyfish[^"')]*\/theme\.css/i.test(document.querySelector('textarea[name="CustomCss"]')?.value || '');
+  }
+
   // Puts the basic Jellyfish import into the server's Custom CSS code box (through the native setter and an input
   // event so the form's state follows). It does not save: Jellyfin's own Save button stores it.
   function addBasicThemeToCustomCss(btn) {
@@ -498,7 +503,7 @@
       btn._reset = setTimeout(() => { label.textContent = 'Add basic Jellyfish theme'; if (icon) icon.textContent = 'add'; btn.classList.remove('jellyfish-theme-dim'); }, 4000);
     };
     if (!box) return say('Custom CSS box not found', 'error_outline', true);
-    if (box.value.includes(line) || /jellyfish[^"')]*\/theme\.css/i.test(box.value)) return say('Already in Custom CSS code', 'check_circle', true);
+    if (customCssHasJellyfish()) return say('Already in Custom CSS code', 'check_circle', true);
     const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
     setter.call(box, box.value ? `${line}\n${box.value}` : line);
     box.dispatchEvent(new Event('input', { bubbles: true }));
@@ -509,7 +514,7 @@
   // Add editable theme list panel to branding page
   function injectThemeListPanel() {
     if (!isBrandingPage()) { restoredBrandingVisit = false; return; }
-    restoreBlankCustomCss();
+    if (!restoredBrandingVisit) customCssReady = restoreBlankCustomCss();
     if (document.getElementById(PANEL_ID)) { updateFollowOption(); return; }
 
     const loginDisclaimer = document.querySelector('textarea[name="LoginDisclaimer"]');
@@ -541,16 +546,13 @@
         <textarea id="theme-urls-textarea" class="${textareaClass}">${themeUrls.join("\n")}</textarea>
       </div>
       <p class="${helperClass}">
-        Enter one CSS URL or @import rule per line above, then click "Save & Apply" to use your custom themes. Only applicable for dashboard pages.
+        Only themes the dashboard, in this browser.
       </p>
       <div id="jellyfish-theme-follow-option" ${hasThemeSelector() ? '' : 'hidden'}>
-      <label class="jellyfish-theme-follow">
+      <label class="jellyfish-theme-follow" title="Uses the palette you picked in the theme selector, or its random daily theme, on top of the list above">
         <input type="checkbox" id="jellyfish-theme-follow" ${followsUserPalette() ? 'checked' : ''}>
         <span>Match my theme selector palette</span>
       </label>
-      <p class="${helperClass}">
-        Applies the palette you picked in the theme selector, or its random daily theme, on top of the list above. Saved in this browser.
-      </p>
       </div>
     `;
 
@@ -587,7 +589,8 @@
     };
 
     // Create reset button with icon
-    const resetButton = createJellyfinButton('Reset to Defaults', false, 'refresh');
+    const resetButton = createJellyfinButton('Reset', false, 'refresh');
+    resetButton.title = 'Go back to the default list';
     resetButton.onclick = () => {
       if (window.confirm('Reset to default theme URLs?')) {
         localStorage.removeItem(STORAGE_KEY); // forget the saved list so the defaults apply again
@@ -602,7 +605,8 @@
 
     // Same cache clearing as the dashboard's Refresh Theme button, but applied in place: reloading this page
     // would show the Custom CSS box empty (see restoreBlankCustomCss).
-    const refreshButton = createJellyfinButton('Refresh Theme (clear caches)', false, 'sync');
+    const refreshButton = createJellyfinButton('Refresh Theme', false, 'sync');
+    refreshButton.title = 'Clear the caches and load the latest theme files';
     refreshButton.onclick = async () => {
       refreshButton.disabled = true;
       bumpThemeVersion();
@@ -623,16 +627,18 @@
     status.setAttribute('role', 'status');
     panel.appendChild(status);
 
-    // This box only themes the dashboard. Say so, and offer the way to theme everything else: the server's own
-    // "Custom CSS code" box (below), with a button that adds the basic Jellyfish import to it.
+    // The way to theme everything else is the server's own "Custom CSS code" box (below). When Jellyfish is not in
+    // there yet, offer a button that adds the basic import. Hidden until that box is known to be loaded.
     const note = document.createElement('div');
     note.id = 'jellyfish-theme-note';
+    note.hidden = true;
+    customCssReady.then(() => { note.hidden = customCssHasJellyfish(); });
     const noteText = document.createElement('p');
     noteText.className = helperClass; // same inset as the helper text above, so the words line up
-    noteText.append('The list above only themes the dashboard. To use Jellyfish on the rest of Jellyfin (home, libraries, details), the imports go in the ');
+    noteText.append('To use Jellyfish on the rest of Jellyfin, add it to ');
     const strong = document.createElement('strong');
     strong.textContent = 'Custom CSS code';
-    noteText.append(strong, ' box below, then Jellyfin\u2019s own Save. ');
+    noteText.append(strong, ' below, then press Save. ');
     for (const [label, href] of [['Theme Builder', THEME_BUILDER_URL], ['Installation guide', INSTALL_GUIDE_URL]]) {
       const a = document.createElement('a');
       a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label;

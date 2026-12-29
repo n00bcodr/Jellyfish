@@ -73,10 +73,10 @@ Here's a breakdown of what each script does:
 - Uses the color palette the signed-in user picked with [theme_selector.js](theme_selector.js) or the Jellyfin Enhanced plugin's theme selector, including the random daily one. It is applied on top of the list below; with *Default* selected, only the list is used.
 - Adds a **Refresh Theme** button to the dashboard, which re-fetches the theme without cache.
 - A **Match my theme selector palette** checkbox in the same place (shown when a theme selector is found) turns that palette off or on for the dashboard (saved per browser). To change the default for everyone, set `FOLLOW_USER_PALETTE` in the script.
-- Adds an editable **Dashboard Theme CSS URLs** box under *Dashboard → Branding → Custom CSS* (saved per browser). Use it to add a color palette (e.g. `.../colors/coal.css`) or `jellyfin-enhanced.css` if you use the Jellyfin Enhanced plugin. *Reset to Defaults* goes back to the list in the script.
+- Adds an editable **Dashboard Theme CSS URLs** box under *Dashboard → Branding → Custom CSS* (saved per browser). Use it to add a color palette (e.g. `.../colors/coal.css`) or `jellyfin-enhanced.css` if you use the Jellyfin Enhanced plugin. *Reset* goes back to the list in the script.
   
   > [!NOTE]
-  > That list only themes the **dashboard**. To use Jellyfish on the rest of Jellyfin, the imports go in Jellyfin's own **Custom CSS code** box on the same page (see [Installation](../README.md#installation) or the [Theme Builder](https://n00bcodr.github.io/Jellyfish/)); the page shows a short note and an **Add basic Jellyfish theme** button that fills in the basic import for you, then press Jellyfin's Save.
+  > That list only themes the **dashboard**. To use Jellyfish on the rest of Jellyfin, the imports go in Jellyfin's own **Custom CSS code** box on the same page (see [Installation](../README.md#installation) or the [Theme Builder](https://n00bcodr.github.io/Jellyfish/)); if Jellyfish is not in there yet, the page shows an **Add basic Jellyfish theme** button that fills in the basic import for you, then press Jellyfin's Save.
 - It copies class names from the dashboard's own buttons and fields instead of hard-coding Jellyfin's generated `css-…` names, so it keeps working when Jellyfin rebuilds.
 
 
