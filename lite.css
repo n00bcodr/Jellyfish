@@ -22,6 +22,7 @@ body:not(.dashboardDocument) .MuiDrawer-paper.MuiDrawer-paper.MuiDrawer-paper,
 .headerTabs,
 .headerRight,
 .toastVisible,
+.MuiSnackbarContent-root,
 .upNextContainer:not(#skipIntro),
 .alphaPicker-fixed-right > .MuiPaper-root,
 .alphaPicker-vertical {

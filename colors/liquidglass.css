@@ -83,7 +83,8 @@ body:not(.dashboardDocument) .MuiDrawer-paper.MuiDrawer-paper.MuiDrawer-paper,
 .MuiDialog-paper,
 .dialog,
 .actionSheetContent,
-.toastVisible {
+.toastVisible,
+.MuiSnackbarContent-root {
     background-color: var(--glass-fill) !important;
     background-image: var(--glass-sheen) !important;
     backdrop-filter: blur(var(--blur)) saturate(1.7) !important;
@@ -138,7 +139,7 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
     .MuiMenu-paper.MuiMenu-paper,
     .MuiPaper-root.MuiPopover-paper.MuiPopover-paper,
     body:not(.dashboardDocument) .MuiDrawer-paper.MuiDrawer-paper.MuiDrawer-paper,
-    .MuiDialog-paper, .dialog, .actionSheetContent, .toastVisible {
+    .MuiDialog-paper, .dialog, .actionSheetContent, .toastVisible, .MuiSnackbarContent-root {
         background-color: var(--secondary-background-color) !important;
     }
 }

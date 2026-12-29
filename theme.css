@@ -2404,13 +2404,16 @@ div#listChildrenCollapsible { order: 6 !important; }
     background-color: rgba(0, 0, 0, 0.6) !important; /* Dark semi-transparent background */
     margin: 4% !important; /* Margin around the dialog */
 }
-/* Specific styling for toasts. */
-.toastVisible {
-    background-color: var(--primary-background-transparent) !important;
+/* Specific styling for toasts, legacy and Material UI (e.g. "Settings saved."). */
+.toastVisible,
+.MuiSnackbarContent-root {
+    /* Dark base keeps text readable over light content; the palette tint sits on top. */
+    background-color: rgba(0, 0, 0, 0.6) !important;
+    background-image: linear-gradient(var(--primary-background-transparent), var(--primary-background-transparent)) !important;
     backdrop-filter: blur(25px) !important;
     border-radius: 18px !important;
-    text-shadow: 2px 2px black;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+    text-shadow: none !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 /* Specific background for slider bubbles. */
 .sliderBubble {
