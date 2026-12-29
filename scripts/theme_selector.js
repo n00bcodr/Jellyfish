@@ -2,6 +2,7 @@
     'use strict';
 
     console.log('[🪼🎨Jellyfish Theme Selector] Script loaded');
+    window.JellyfishThemeSelector = true; // tells dashboard_theming.js that there is a selector to follow
 
     const themes = {
         'Default': '',

@@ -285,6 +285,15 @@ progress::-webkit-progress-value,             /* Progress bar fill for WebKit br
     color: #ffffff !important;
 }
 
+/* Icon buttons are drawn as plain grey browser buttons until Jellyfin adds their class, and then faded to
+   transparent (e.g. the menu buttons on the Users page). Start them transparent instead.
+   :where() keeps this weaker than every other rule. */
+:where(button[is="paper-icon-button-light"]) {
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
 /* == Accent Color for Hover Effects (Fine Pointer Devices) == */
 /* Applies accent color on hover and while pressed for icon buttons. */
 .paper-icon-button-light:hover:not(:disabled),
@@ -4684,6 +4693,31 @@ body:not(.dashboardDocument) header .MuiToolbar-root .MuiButton-textPrimary.MuiB
 @media (max-width: 600px) {
     :root { --bar-radius: 16px; }
 }
+/* Dashboard: where the sidebar is hidden (phones, small tablets) the page scrolls under the bar, so it gets
+   the same glass bar. Wider screens keep the clear bar beside the sidebar. */
+@media (max-width: 899.95px) {
+    body.dashboardDocument .MuiAppBar-root.MuiAppBar-root.MuiAppBar-root {
+        top: 8px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        border-radius: var(--bar-radius);
+        border: 1px solid var(--bar-edge);
+        background: var(--bar-sheen), var(--bar-fill) !important;
+        box-shadow: var(--bar-shadow) !important;
+        -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6);
+        backdrop-filter: blur(var(--blur)) saturate(1.6);
+    }
+    /* Page titles start clear of the bar */
+    body.dashboardDocument .MuiAppBar-root ~ main {
+        margin-top: 22px;
+    }
+}
+@supports not (backdrop-filter: blur(1px)) {
+    @media (max-width: 899.95px) {
+        body.dashboardDocument .MuiAppBar-root.MuiAppBar-root.MuiAppBar-root { background: var(--header-solid-background-color) !important; }
+    }
+}
 @supports not (backdrop-filter: blur(1px)) {
     body:not(.dashboardDocument) .MuiAppBar-root.MuiAppBar-root:not(:has(~ * #videoOsdPage)) { background: var(--header-solid-background-color) !important; }
 }
@@ -5084,6 +5118,45 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
     height: 120px;
     padding-top: 28px;
 }
+#jellyfish-theme-list .jellyfish-theme-follow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    margin: 14px 0 0 14px;
+    cursor: pointer;
+}
+#jellyfish-theme-follow {
+    -webkit-appearance: none;
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+}
+#jellyfish-theme-follow:checked {
+    border-color: var(--primary-accent-color);
+    background: var(--primary-accent-color);
+}
+#jellyfish-theme-follow:checked::after {
+    content: "";
+    width: 5px;
+    height: 10px;
+    margin-top: -3px;
+    border: solid var(--text-color);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+#jellyfish-theme-follow:focus-visible {
+    outline: 2px solid var(--accent-text-color);
+    outline-offset: 2px;
+}
 #jellyfish-theme-list .jellyfish-theme-buttons {
     display: flex;
     flex-wrap: wrap;
@@ -5162,6 +5235,19 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
     color: var(--text-color);
 }
 
+/* Table filter buttons (All / User / System): separate pills, so they need a gap */
+.dashboardDocument .MuiToggleButtonGroup-root {
+    gap: 6px;
+}
+.dashboardDocument .MuiToggleButton-root.MuiToggleButtonGroup-groupedHorizontal {
+    margin-left: 0;
+    border: 1px solid var(--alt-accent-color);
+}
+/* Column filters stay inside their column (the Level one ran into the Name one) */
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiTextField-root {
+    min-width: 0;
+}
+
 /* The hover wash covers the picture up to the card's own rounded corners, not to corners of its own */
 .dashboardDocument .MuiCardActionArea-root {
     border-radius: 0;
@@ -5170,6 +5256,112 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
 /* User cards: the box is as tall as its card but starts below its margin, so the card cut off the bottom corners */
 .dashboardDocument .card > .visualCardBox {
     height: auto;
+}
+
+/* Tabs (user pages): a rounded bar with the open tab filled in, instead of underlined text */
+.dashboardDocument .MuiTabs-root {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 0;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--alt-accent-color);
+}
+.dashboardDocument .MuiTabs-scroller {
+    overflow-x: auto !important;   /* long translations can be swiped on a phone */
+    border-radius: 999px;
+    scrollbar-width: none;
+}
+.dashboardDocument .MuiTabs-indicator {
+    display: none;
+}
+.dashboardDocument .MuiTab-root {
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    color: var(--jf-palette-text-primary, #fff);
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.dashboardDocument .MuiTab-root:hover {
+    background: var(--accent-surface);
+}
+.dashboardDocument .MuiTab-root.Mui-selected {
+    background: var(--primary-accent-color);
+    color: var(--text-color);
+}
+.dashboardDocument .MuiTab-root.Mui-focusVisible {
+    box-shadow: inset 0 0 0 2px var(--accent-text-color);
+}
+@media (max-width: 599px) {
+    .dashboardDocument .MuiTab-root {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+/* User pages: one heading style, even spacing, and the profile link as a button */
+:is(#usersEditPage, #newUserPage) .MuiTypography-h1 {
+    font-weight: 600;
+}
+:is(#usersEditPage, #newUserPage) :is(h2, h2.sectionTitle) {
+    margin: 1.4em 0 0.6em;
+    font-size: 1.25em;
+    font-weight: 700;
+    color: var(--accent-text-color);
+    text-shadow: none;
+}
+:is(#usersEditPage, #newUserPage) .checkboxListLabel {
+    margin: 1.2em 0 0.6em;
+    font-size: 1em;
+    font-weight: 600;
+}
+:is(#usersEditPage, #newUserPage) form > :first-child > :is(h2, h3):first-child {
+    margin-top: 0.4em;
+}
+:is(#usersEditPage, #newUserPage) .sectionTitleContainer {
+    align-items: center;
+    margin-top: 0.6em;
+}
+:is(#usersEditPage, #newUserPage) .sectionTitleContainer .sectionTitle {
+    margin: 0;
+}
+:is(#usersEditPage, #newUserPage) .sectioncheckbox > .checkboxContainer {
+    margin-bottom: 0.9em;
+}
+:is(#usersEditPage, #newUserPage) .checkboxContainer-withDescription {
+    margin-bottom: 1.2em;
+}
+:is(#usersEditPage, #newUserPage) :is(.inputContainer, .selectContainer, .checkboxList) + .fieldDescription,
+:is(#usersEditPage, #newUserPage) :is(.inputContainer, .selectContainer) .fieldDescription {
+    margin-top: 0.5em;
+}
+:is(#usersEditPage, #newUserPage) .emby-select-withcolor {
+    padding-left: 0.9em;
+}
+:is(#usersEditPage, #newUserPage) .lnkEditUserPreferences {
+    margin: 0;
+    padding: 0.7em 1.2em;
+    border-radius: var(--rounded-cards);
+    background: var(--accent-surface);
+    text-align: start;
+    text-decoration: none;
+}
+:is(#usersEditPage, #newUserPage) .lnkEditUserPreferences:hover {
+    background: var(--accent-surface-strong);
+}
+/* Cancel is a quiet button, as in the dialogs. Reset Password stays red. */
+:is(#usersEditPage, #newUserPage) .button-cancel:not(#btnResetPassword) {
+    background: rgba(255, 255, 255, .1) !important;
+    color: #fff !important;
+}
+:is(#usersEditPage, #newUserPage) .button-submit + .button-cancel {
+    margin-top: 0.8em;
+}
+:is(#usersEditPage, #newUserPage) .fieldDescription + div > .button-submit,
+:is(#usersEditPage, #newUserPage) form > div:last-child > .button-submit {
+    margin-top: 1.2em;
 }
 
 /* Tables: the theme's font and softer row lines. A bare table (task triggers) gets the same panel as the
@@ -5201,6 +5393,73 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
 }
 .dashboardDocument .MuiTableBody-root > tr:hover > td {
     background: var(--secondary-background-transparent);
+}
+
+/* Table headings: a band darker than the rows, with accent text */
+.dashboardDocument .MuiTableHead-root > tr {
+    box-shadow: none;
+}
+.dashboardDocument .MuiTableCell-head {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    /* The table's own colour (36% accent over the page background), a shade darker. Opaque: rows scroll under it. */
+    background: color-mix(in srgb, rgb(var(--primary-r), var(--primary-g), var(--primary-b)) 27%, var(--primary-background-color));
+    color: var(--accent-text-color);
+    letter-spacing: .02em;
+}
+/* The sorted column keeps its arrow. The other arrows, the column menus and the resize handles only show for the
+   column under the pointer or with keyboard focus; touch screens always show them. */
+.dashboardDocument .MuiTableCell-head .MuiTableSortLabel-icon {
+    color: inherit !important;
+}
+.dashboardDocument .MuiTableCell-head .MuiIconButton-root {
+    color: inherit;
+}
+.dashboardDocument .Mui-TableHeadCell-ResizeHandle-Divider {
+    border-color: currentColor;
+    border-width: 1px;
+    opacity: .3;
+}
+@media (hover: hover) {
+    .dashboardDocument .MuiTableCell-head :is(.MuiTableSortLabel-root, .Mui-TableHeadCell-Content-Actions) {
+        transition: opacity .15s ease;
+    }
+    .dashboardDocument .MuiTableCell-head[aria-sort="none"]:not(:hover, :focus-within) .MuiTableSortLabel-root,
+    .dashboardDocument .MuiTableCell-head:not(:hover, :focus-within) .Mui-TableHeadCell-Content-Actions {
+        opacity: 0;
+    }
+}
+/* Column filters: filled boxes instead of underlined text */
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiInput-root {
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--alt-accent-color);
+    color: var(--jf-palette-text-primary, #fff);
+    font-size: .95em;
+}
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiSelect-select,
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiSelect-select > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* The hidden "Clear filter" button took most of a narrow dropdown's width, even with nothing to clear */
+.dashboardDocument .MuiTableCell-head .MuiSelect-select ~ .MuiInputAdornment-positionEnd {
+    margin-left: 0;
+}
+.dashboardDocument .MuiTableCell-head .MuiSelect-select ~ .MuiInputAdornment-positionEnd:has(button.Mui-disabled) {
+    display: none;
+}
+.dashboardDocument .MuiTableCell-head .MuiSelect-select:has(~ .MuiInputAdornment-positionEnd button:not(.Mui-disabled)) {
+    padding-right: 0 !important;
+}
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiInput-root::before,
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiInput-root::after {
+    display: none;
+}
+.dashboardDocument .MuiTableCell-head .MuiCollapse-root .MuiInput-root.Mui-focused {
+    box-shadow: 0 0 0 2px var(--primary-accent-color);
 }
 
 /* From/to date filters sit in two fixed columns wider than their table column, so the second one landed on the

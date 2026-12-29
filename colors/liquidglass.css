@@ -71,10 +71,12 @@ html::before {
     --bar-shadow: var(--glass-shine), 0 14px 36px rgba(0, 0, 0, .4);
 }
 /* Dashboard bar: no inset hairline or glass layer. */
-body.dashboardDocument .MuiAppBar-root {
-    box-shadow: none !important;
-    background-image: none !important;
-    backdrop-filter: none !important;
+@media (min-width: 900px) {   /* narrower screens get theme.css's glass bar */
+    body.dashboardDocument .MuiAppBar-root {
+        box-shadow: none !important;
+        background-image: none !important;
+        backdrop-filter: none !important;
+    }
 }
 
 .MuiMenu-paper.MuiMenu-paper,

@@ -37,6 +37,11 @@
     // , THEME_BASE + "jellyfin-enhanced.css"
   ];
 
+  // Whether the dashboard also uses the color palette the user picked in the theme selector. This is the default;
+  // each browser can change it with the checkbox in Dashboard > Branding.
+  const FOLLOW_USER_PALETTE = true;
+  const FOLLOW_KEY = 'jellyfish-dashboard-follow-palette';
+
   // Where to send people who want the theme on the rest of Jellyfin (this script only themes the dashboard).
   const THEME_BUILDER_URL = "https://n00bcodr.github.io/Jellyfish/";
   const INSTALL_GUIDE_URL = "https://github.com/n00bcodr/Jellyfish#installation";
@@ -106,14 +111,42 @@
     } catch (e) { return null; }
   }
 
+  function followsUserPalette() {
+    try {
+      const saved = localStorage.getItem(FOLLOW_KEY);
+      return saved === null ? FOLLOW_USER_PALETTE : saved === 'true';
+    } catch (e) { return FOLLOW_USER_PALETTE; }
+  }
+
   // The color palette this user has on the rest of Jellyfin. theme_selector.js and Jellyfin Enhanced's theme
   // selector both store a picked palette, and the random daily one, as an @import in the user's own Custom CSS.
   // Only Jellyfish palettes are taken from it:
   // anything else in there was not written for the dashboard.
   function userPaletteUrls() {
+    if (!followsUserPalette()) return [];
     const userId = currentUserId();
     const css = (userId && localStorage.getItem(`${userId}-customCss`)) || '';
     return importsIn(css, location.href).filter(url => PALETTE_FILES.test(url));
+  }
+
+  // Is there a theme selector to follow? Jellyfin Enhanced's (when turned on), theme_selector.js, or a palette
+  // one of them already stored for this user.
+  function hasThemeSelector() {
+    if (window.JellyfinEnhanced?.pluginConfig?.ThemeSelectorEnabled || window.JellyfishThemeSelector) return true;
+    const userId = currentUserId();
+    if (!userId) return false;
+    try {
+      const css = localStorage.getItem(`${userId}-customCss`) || '';
+      return localStorage.getItem(`${userId}-randomThemeEnabled`) === 'true' ||
+        importsIn(css, location.href).some(url => PALETTE_FILES.test(url));
+    } catch (e) { return false; }
+  }
+
+  // The checkbox only shows when there is a selector. Checked again on later page changes, as a selector can
+  // load after the panel was added.
+  function updateFollowOption() {
+    const option = document.getElementById('jellyfish-theme-follow-option');
+    if (option && option.hidden === hasThemeSelector()) option.hidden = !option.hidden;
   }
 
   // Everything the dashboard loads. The user's palette goes last so it wins over one in the list.
@@ -477,7 +510,7 @@
   function injectThemeListPanel() {
     if (!isBrandingPage()) { restoredBrandingVisit = false; return; }
     restoreBlankCustomCss();
-    if (document.getElementById(PANEL_ID)) return;
+    if (document.getElementById(PANEL_ID)) { updateFollowOption(); return; }
 
     const loginDisclaimer = document.querySelector('textarea[name="LoginDisclaimer"]');
     const parentBlock = loginDisclaimer?.closest(".MuiFormControl-root");
@@ -508,9 +541,26 @@
         <textarea id="theme-urls-textarea" class="${textareaClass}">${themeUrls.join("\n")}</textarea>
       </div>
       <p class="${helperClass}">
-        Enter one CSS URL or @import rule per line above, then click "Save & Apply" to use your custom themes. Only applicable for dashboard pages. A color palette you picked in the theme selector (or got from its random daily theme) is applied on top of this list.
+        Enter one CSS URL or @import rule per line above, then click "Save & Apply" to use your custom themes. Only applicable for dashboard pages.
       </p>
+      <div id="jellyfish-theme-follow-option" ${hasThemeSelector() ? '' : 'hidden'}>
+      <label class="jellyfish-theme-follow">
+        <input type="checkbox" id="jellyfish-theme-follow" ${followsUserPalette() ? 'checked' : ''}>
+        <span>Match my theme selector palette</span>
+      </label>
+      <p class="${helperClass}">
+        Applies the palette you picked in the theme selector, or its random daily theme, on top of the list above. Saved in this browser.
+      </p>
+      </div>
     `;
+
+    const followBox = panel.querySelector('#jellyfish-theme-follow');
+    [2000, 6000].forEach(ms => setTimeout(updateFollowOption, ms)); // a selector may still be loading
+    followBox.onchange = () => {
+      try { localStorage.setItem(FOLLOW_KEY, String(followBox.checked)); } catch (e) { /* storage unavailable */ }
+      applyNewTheme();
+      showNotification(followBox.checked ? 'The dashboard now matches your theme selector palette.' : 'The dashboard now uses only the list above.');
+    };
 
     // Create button container
     const buttonContainer = document.createElement('div');
@@ -541,6 +591,8 @@
     resetButton.onclick = () => {
       if (window.confirm('Reset to default theme URLs?')) {
         localStorage.removeItem(STORAGE_KEY); // forget the saved list so the defaults apply again
+        localStorage.removeItem(FOLLOW_KEY);
+        followBox.checked = followsUserPalette();
         bumpThemeVersion();
         document.getElementById('theme-urls-textarea').value = DEFAULT_THEME_URLS.join('\n');
         applyNewTheme();
