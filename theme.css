@@ -192,18 +192,8 @@ header .MuiButton-textPrimary.MuiButton-colorPrimary {
     padding: 1em;
 }
 
-.layout-mobile .dialog-fullscreen-lowres .formDialogHeader-clear {
-	border-radius: var(--rounded-cards) !important;
-	margin-left: 0em !important;
-}
-
-.layout-mobile .dialog-fullscreen-lowres .formDialogFooter-clear {
-    background: none !important;
-}
-
 .formDialogHeader.formDialogHeader-clear.justify-content-center {
     width: 100%;
-	margin-bottom: 1em !important;
 }
 
 .formDialogHeader.formDialogHeader-clear .formDialogHeaderTitle {
@@ -494,20 +484,111 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
 .formDialogFooter {
     border-top: 1px solid var(--alt-accent-color);
 }
-/* Where Jellyfin makes a dialog fill the screen (phones, narrow windows, TV) it is edge to edge:
-   rounded corners and a border would only show black wedges at the screen's corners. */
-@media (max-width: 50em) {
-    .dialog.dialog-fixedSize,
-    .dialog.dialog-fullscreen-lowres {
+/* Jellyfin makes form dialogs fill the screen below 80em wide or 45em tall, which includes tablets and
+   most laptop windows. Only phones need that: there the dialog is edge to edge, without the rounded
+   corners and border that would show black wedges at the screen's corners. */
+@media (max-width: 50em), (max-height: 30em) {
+    .dialog.dialog-fixedSize {
         border-radius: 0 !important;
         border: 0 !important;
         box-shadow: none !important;
+    }
+}
+/* In between (tablets, small windows) it stays a floating panel, as on a large screen. */
+@media (min-width: 50.01em) and (max-width: 80em) and (min-height: 30.01em),
+       (min-width: 50.01em) and (min-height: 30.01em) and (max-height: 45em) {
+    html:not(.layout-tv) .dialog.dialog-fixedSize:not(.dialog-fullscreen) {
+        inset: 5vh max(4vw, calc(50vw - 30em)) !important;
     }
 }
 .dialog.dialog-fullscreen,
 .layout-tv .dialog.dialog-fixedSize {
     border-radius: 0 !important;
     border: 0 !important;
+}
+/* Confirmations and alerts ("Delete image?", errors) share one template, whose header and footer carry
+   a -clear class. They are a line of text and a button or two, so they are one plain surface instead of
+   three bands.
+   :where() keeps the surface as weak as .dialog, so palettes such as liquidglass can still restyle it. */
+.formDialog:where(:has(> .formDialogFooter-clear)) {
+    background: var(--accent-surface) !important;
+}
+.formDialog .formDialogHeader-clear,
+.formDialog .formDialogFooter-clear {
+    background: none !important;
+    backdrop-filter: none !important;
+    border: 0;
+}
+.formDialog .formDialogHeader-clear {
+    padding-block: 0;
+    margin-bottom: 0 !important;
+}
+.formDialog .formDialogHeader-clear:has(> .formDialogHeaderTitle.hide) {
+    display: none;
+}
+.formDialog .formDialogFooter-clear .button-cancel {
+    background: rgba(255, 255, 255, .1) !important;
+    color: #fff !important;
+}
+.formDialog .formDialogFooter-clear .button-delete {
+    background: #d32f2f !important;
+    color: #fff !important;
+}
+/* Dialogs with no fixed size of their own (the confirmations above, "New Collection", recording options)
+   are a small centred card on large screens, but Jellyfin stretches them over the whole of a smaller one.
+   They stay a card everywhere; TV has its own full-screen layout. */
+html:not(.layout-tv) .dialog.formDialog.dialog-fullscreen-lowres {
+    position: relative !important;
+    inset: auto !important;
+    box-sizing: border-box;
+    min-width: min(20em, 100vw - 2em);
+    max-width: calc(100vw - 2em);
+    max-height: calc(100% - 2em);
+}
+html:not(.layout-tv) .dialog-fullscreen-lowres > .formDialogContent {
+    height: auto !important;
+    min-height: 0; /* long messages scroll, the buttons stay in view */
+    overflow-wrap: anywhere; /* file paths */
+}
+html:not(.layout-tv) .dialog-fullscreen-lowres > .formDialogContent .dialogContentInner {
+    padding-bottom: 7em; /* room for the footer, which overlays the form, instead of 10-20em */
+}
+/* Connected cast device and the library filter panel: the same surface as the confirmations. */
+.promptDialog,
+.filterDialog {
+    background: var(--accent-surface) !important;
+    max-width: calc(100vw - 2em);
+}
+/* No title: the message is the heading, so it is larger and gets the title's space above it. */
+html:not(.layout-tv) .formDialogHeader-clear:has(> .formDialogHeaderTitle.hide) + .formDialogContent > .dialogContentInner {
+    padding-top: 1.75em !important;
+    padding-bottom: .5em !important;
+}
+html:not(.layout-tv) .formDialogHeader-clear:has(> .formDialogHeaderTitle.hide) + .formDialogContent .text {
+    font-size: 1.1em;
+    font-weight: 500;
+}
+html:not(.layout-tv) .formDialog > .formDialogFooter-clear {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    margin: 0 !important;
+}
+/* Buttons with a description each are stacked: keep them centred, and scroll them on short screens. */
+html:not(.layout-tv) .formDialog > .formDialogFooter-clear.formDialogFooter-vertical {
+    flex-wrap: nowrap;
+    flex-shrink: 100;
+    justify-content: flex-start;
+    align-items: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    width: 100% !important;
+    padding: .5em 1em 1em;
+}
+html:not(.layout-tv) .formDialogFooter-clear.formDialogFooter-vertical > * {
+    flex-shrink: 0;
+    width: auto;
+    max-width: none;
+    margin-inline: 0 !important;
 }
 /* Media Info dialog: the file's details on top, then one card per stream (Video, Audio, Subtitle).
    Labels are dimmed so the values stand out, and the headings take the accent colour. */
@@ -607,26 +688,26 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
     opacity: 1;
 }
 /* Subtitle editor: the existing subtitles are cards, the search form gets the same section headings. */
-.subtitleEditorDialog .dialogContentInner h2 {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .dialogContentInner h2 {
     font-size: 1.2rem;
     font-weight: 700;
     color: var(--accent-text-color);
     margin: 1.25em 0 .6em;
 }
-.subtitleEditorDialog .dialogContentInner h2:first-child {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .dialogContentInner h2:first-child {
     margin-top: .25em;
 }
-.subtitleEditorDialog .listItem {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .listItem {
     margin-bottom: .6rem;
     padding: .85rem 1rem;
     border: 1px solid var(--alt-accent-color);
     border-radius: var(--rounded-cards);
     background: color-mix(in srgb, #fff 5%, transparent);
 }
-.subtitleEditorDialog .listItemBody > div:first-child {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .listItemBody > div:first-child {
     font-weight: 700;
 }
-.subtitleEditorDialog .listItemBodyText.secondary {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .listItemBodyText.secondary {
     opacity: .65;
     font-size: .85em;
     overflow-wrap: anywhere;
@@ -636,17 +717,17 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
     color: #ff9c9f;
     background: color-mix(in srgb, #e5484d 18%, transparent);
 }
-.subtitleEditorDialog .originalFile .originalSubtitleFileLabel {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .originalFile :is(.originalSubtitleFileLabel, .originalLyricsFileLabel) {
     font-weight: 600;
     opacity: .6;
     margin-right: .5em;
 }
 /* Search results: the same cards. The metadata (format, downloads, frame rate) is spaced out and the
    "Perfect match" / translated / forced pills take the accent colour instead of Jellyfin's blue. */
-.subtitleEditorDialog .listItemBodyText.secondary > span:not(.subtitleFeaturePillow) {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .listItemBodyText.secondary > span:not(.subtitleFeaturePillow, .lyricsFeaturePillow) {
     margin-right: 1rem;
 }
-.subtitleEditorDialog .subtitleFeaturePillow {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) :is(.subtitleFeaturePillow, .lyricsFeaturePillow) {
     margin: .3rem .5rem 0 0;
     padding: .1rem .7rem;
     border-radius: 999px;
@@ -656,7 +737,7 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
     font-size: .8rem;
     font-weight: 700;
 }
-.subtitleEditorDialog .btnDownload:hover {
+:is(.subtitleEditorDialog, .lyricsEditorDialog) .btnDownload:hover {
     background: var(--accent-surface);
     border-radius: 50%;
 }
@@ -673,6 +754,11 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
 }
 .subtitleEditorDialog .subtitleSearchForm > .flex {
     gap: .75rem;
+    align-items: flex-start !important; /* line up with the picker, whatever is written below it */
+}
+.subtitleEditorDialog .subtitleSearchForm .selectLabel {
+    margin-bottom: .25rem;
+    line-height: 1.5rem;
 }
 .subtitleEditorDialog .subtitleSearchForm .selectContainer {
     margin-bottom: 0;
@@ -681,7 +767,8 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
     flex: none;
     width: 2.8rem;
     height: 2.8rem;
-    margin: 1.4rem 0 0;   /* lines the buttons up with the picker, below its label */
+    align-self: flex-start;
+    margin: 1.6rem 0 0;   /* the label's 1.75rem, less half of what the buttons are taller than the 2.5rem picker */
     padding: 0;
     border-radius: 50%;
     border: 1px solid var(--alt-accent-color);
@@ -697,6 +784,216 @@ progress::-webkit-progress-value  /* Filled part of the progress bar (WebKit) */
 }
 .subtitleEditorDialog .subtitleSearchForm .btnOpenUploadMenu:hover {
     background: var(--accent-surface);
+}
+/* Lyrics dialog: the current lyrics on a card that scrolls by itself, so the search below stays in reach,
+   then the same round buttons as the subtitle search. */
+.lyricsEditorDialog .currentLyrics > div {
+    max-height: 45vh;
+    overflow-y: auto;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--alt-accent-color);
+    border-radius: var(--rounded-cards);
+    background: color-mix(in srgb, #fff 5%, transparent);
+    line-height: 1.8;
+}
+.lyricsEditorDialog .originalFile {
+    margin: 0 0 1rem !important;
+    overflow-wrap: anywhere;
+}
+.lyricsEditorDialog .lyricsSearchForm > .flex {
+    gap: .75rem;
+}
+.lyricsEditorDialog .lyricsSearchForm .emby-select-iconbutton {
+    width: 2.8rem;
+    height: 2.8rem;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--alt-accent-color);
+}
+.lyricsEditorDialog .btnSearchLyrics {
+    background: var(--primary-accent-color) !important;
+    border-color: transparent !important;
+    color: var(--text-color) !important;
+}
+.lyricsEditorDialog .btnOpenUploadMenu:hover {
+    background: var(--accent-surface);
+}
+.lyricsEditorDialog .btnDeleteLyrics:hover {
+    color: #ff9c9f;
+    background: color-mix(in srgb, #e5484d 18%, transparent);
+}
+/* Upload dialogs (image, subtitle, lyrics): the drop area is the main target, with an upload icon and the
+   accent on hover and keyboard focus. Browse does the same thing, so it is a quieter button. */
+:is(.uploadItemImageForm, .uploadSubtitleForm, .uploadLyricsForm) > .flex {
+    justify-content: space-between;
+    gap: 1em;
+}
+:is(.uploadItemImageForm, .uploadSubtitleForm, .uploadLyricsForm) h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent-text-color);
+}
+:is(.uploadItemImageForm, .uploadSubtitleForm, .uploadLyricsForm) .btnBrowse {
+    flex-shrink: 0;
+    gap: .5em;
+    margin: 0 !important;
+    padding: .6em 1.2em;
+    background: rgba(255, 255, 255, .1) !important;
+    color: #fff !important;
+}
+:is(.imageEditor-dropZone, .subtitleEditor-dropZone, .lyricsEditor-dropZone) {
+    border: 2px dashed color-mix(in srgb, var(--primary-accent-color) 55%, transparent);
+    border-radius: var(--rounded-cards);
+    background: color-mix(in srgb, #fff 4%, transparent);
+    overflow: hidden;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+:is(.imageEditor-dropZone, .subtitleEditor-dropZone, .lyricsEditor-dropZone):is(:hover, :focus-within) {
+    border-color: var(--primary-accent-color);
+    background: color-mix(in srgb, var(--primary-accent-color) 12%, transparent);
+}
+:is(.imageEditor-dropZone, .subtitleEditor-dropZone, .lyricsEditor-dropZone) input[type="file"] {
+    cursor: pointer;
+}
+:is(#dropImageText, #labelDropSubtitle, #labelDropLyrics)::before {
+    content: "\e2c6"; /* file_upload */
+    display: block;
+    margin-bottom: .2em;
+    font: 2.6rem/1 "Material Icons";
+    color: var(--accent-text-color);
+}
+/* Cast device dialog: a clear title, and real buttons with Remote Control as the main action. */
+.promptDialogContent h2 {
+    margin: 0 0 1em !important;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+.promptDialogContent > div:last-child {
+    flex-wrap: wrap;
+    gap: .6em;
+}
+.promptDialogContent .promptDialogButton {
+    flex: 1 1 auto;
+    justify-content: center;
+    margin: 0;
+    padding: .8em 1.1em;
+    border-radius: var(--rounded-cards);
+    background: rgba(255, 255, 255, .1) !important;
+    color: #fff !important;
+}
+.promptDialogContent .btnRemoteControl {
+    background: var(--primary-accent-color) !important;
+    color: var(--text-color) !important;
+}
+/* Library filter panel: Jellyfin stretches Reset across the panel with its label pushed to one side. It is
+   disabled until a filter is set, and looks it. */
+.filterDialog .resetFilters {
+    justify-content: center;
+    width: fit-content;
+    margin: 1.25em auto 0;
+    padding: .7em 1.4em;
+}
+.filterDialog .resetFilters:disabled {
+    background: rgba(255, 255, 255, .1) !important;
+    color: rgba(255, 255, 255, .5) !important;
+    box-shadow: none !important;
+}
+/* Recording dialogs: the same quiet buttons as the Live TV item page, where the red dot stands out. A button
+   that stops a scheduled recording is tinted red; cancelling one outright is red like Delete. */
+.recordingDialog .recordingFields .recordingFields-buttons {
+    gap: .6em;
+}
+.recordingDialog .recordingFields .recordingFields-buttons button {
+    justify-content: center;
+    gap: .5em;
+    height: 2.8rem !important;
+    margin: 0;
+    padding: 0 1.2em;
+    border: 1px solid var(--alt-accent-color);
+    border-radius: var(--rounded-cards);
+    color: #fff !important;
+}
+.recordingDialog .recordingFields .recordingButton {
+    min-width: 12em;
+    background: rgba(255, 255, 255, .1) !important;
+}
+.recordingDialog .recordingFields .recordingButton:has(> .recordingIcon-active) {
+    border-color: color-mix(in srgb, #d32f2f 70%, transparent);
+    background: color-mix(in srgb, #d32f2f 28%, transparent) !important;
+}
+.recordingDialog .recordingFields .recordingIcon {
+    margin: 0;
+    color: #ff6b6b !important;
+}
+.recordingDialog .itemOverview {
+    margin-top: 1.5em;
+}
+.recordingDialog .btnCancelRecording {
+    background: #d32f2f !important;
+    color: #fff !important;
+}
+/* Book contents: a card with one row per chapter. Jellyfin colours the links for the reader's page (black
+   in its light theme), which could not be read on this theme's dark panel. */
+#dialogToc {
+    background: var(--accent-surface) !important;
+}
+html:not(.layout-tv) #dialogToc {
+    position: relative !important;
+    inset: auto !important;
+    box-sizing: border-box;
+    width: min(28em, 100vw - 2em) !important;
+    max-width: none;
+    height: auto !important;
+    max-height: min(40em, 100% - 2em);
+    border: 1px solid var(--alt-accent-color) !important;
+    border-radius: var(--rounded-cards) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
+}
+#dialogToc .topRightActionButtons {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: .4em .4em 0;
+    background: var(--accent-surface);
+}
+#dialogToc .bookplayerButtonIcon {
+    color: inherit;
+}
+#dialogToc .toc {
+    padding: 0 .75em 1em;
+    background: none !important;
+}
+#dialogToc .toc li {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+#dialogToc .toc li ul li {
+    font-weight: 400;
+}
+#dialogToc .toc li a {
+    display: block;
+    padding: .65em .8em;
+    border-radius: var(--rounded-cards);
+    color: #fff !important;
+}
+#dialogToc .toc li a:is(:hover, :focus-visible) {
+    background: var(--accent-surface-strong);
+}
+/* The buttons above have fixed colours, which hides Jellyfin's focus colour. A ring shows which one is
+   selected with a TV remote or the keyboard. */
+.layout-tv :is(.formDialogFooter-clear, .promptDialogContent) .emby-button:focus,
+.layout-tv .btnBrowse:focus,
+.layout-tv .recordingDialog :is(.recordingFields button, .btnCancelRecording):focus,
+.recordingDialog :is(.recordingFields button, .btnCancelRecording):focus-visible,
+:is(.formDialogFooter-clear, .promptDialogContent) .emby-button:focus-visible,
+:is(.uploadItemImageForm, .uploadSubtitleForm, .uploadLyricsForm) .btnBrowse:focus-visible {
+    outline: 3px solid #fff !important;
+    outline-offset: 3px;
 }
 /* Margin for titles within action sheets (a type of dialog). */
 .actionSheetTitle {
@@ -2805,7 +3102,13 @@ div#listChildrenCollapsible { order: 6 !important; }
 /* Adjusts layout for specific pages due to changes in Jellyfin 10.9.x. */
 
 .MuiAlert-message { color: #fff !important; } /* Ensure Material UI alert messages are white */
-.infoBanner { border-radius: var(--rounded-cards) !important; } /* Rounding for info banners */
+/* Info banners: Jellyfin's fixed bright blue ignored the palette. */
+.infoBanner {
+    border: 1px solid color-mix(in srgb, var(--primary-accent-color) 45%, transparent);
+    border-radius: var(--rounded-cards) !important;
+    background: var(--accent-surface);
+    color: #fff;
+}
 .MuiToggleButton-root.MuiToggleButtonGroup-groupedHorizontal { padding-inline: 15px !important; } /* Padding for MUI toggle buttons */
 
 /* == Jellyfin 10.9+ Dashboard Sidebar (Material UI List) == */
@@ -3117,6 +3420,25 @@ body .MuiAppBar-root.MuiAppBar-root:has(~ * #editItemMetadataPage) {
 .selectContainer .selectArrowContainer .selectArrow {
     margin: 0;   /* Jellyfin pushes it down by the label's height; the box now starts at the field */
     line-height: 1;
+}
+/* With help text or a plugin's note below the field, the container's bottom is no longer the field's. There
+   the arrow box is placed straight after the field (Jellyfin may put the text between the two) and pulled
+   back up over it. */
+.selectContainer:not(.selectContainer-inline):has(> .fieldDescription, > .selectArrowContainer:not(:last-child)) {
+    display: flex;
+    flex-direction: column;
+}
+.selectContainer:not(.selectContainer-inline):has(> .fieldDescription, > .selectArrowContainer:not(:last-child)) > :is(.selectLabel, select) {
+    order: -2;
+}
+.selectContainer:not(.selectContainer-inline):has(> .fieldDescription, > .selectArrowContainer:not(:last-child)) > .selectArrowContainer {
+    order: -1;
+    position: relative;
+    inset: auto;
+    flex-shrink: 0;
+    margin-top: calc(-1 * var(--select-h));
+    padding-inline-end: .3em;
+    justify-content: flex-end;
 }
 
 /* Native date and time pickers: the browser draws the calendar/clock icon for a light page unless told
