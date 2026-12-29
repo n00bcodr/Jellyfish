@@ -2950,9 +2950,10 @@ div#listChildrenCollapsible { order: 6 !important; }
   background-color: rgb(var(--primary-r), var(--primary-g), var(--primary-b));
 }
 
-/* Background for dashboard menu on mobile */
+/* The slide-out menu on phones, on the dashboard and everywhere else. Tinted with the accent like the other
+   menus: --secondary-background-color alone is a plain grey in many palettes. */
 .MuiPaper-root.MuiPaper-elevation.MuiPaper-elevation16.MuiDrawer-paper.MuiDrawer-paperAnchorLeft {
-    background: var(--secondary-background-color) !important;
+    background: var(--header-solid-background-color) !important;
     border-top-right-radius: 30px !important;
     border-bottom-right-radius: 30px !important;
 }
@@ -3347,8 +3348,7 @@ body .MuiAppBar-root.MuiAppBar-root:has(~ * #editItemMetadataPage) {
     font-weight: 600;
 }
 
-/* Display page (MUI form): section headings, fields, checkboxes and helper text match the older
-   preference pages. */
+/* Display page (MUI form): section headings match the older preference pages. */
 #displayPreferencesPage .MuiTypography-h2 {
     font-family: inherit;
     font-size: 1.35rem;
@@ -3357,41 +3357,87 @@ body .MuiAppBar-root.MuiAppBar-root:has(~ * #editItemMetadataPage) {
     color: var(--text-color-secondary, rgba(255, 255, 255, .92));
     margin-top: .75em;
 }
-#displayPreferencesPage .MuiFilledInput-root {
+
+/* MUI fields, dropdowns, checkboxes and their texts, on the Display page and all over the dashboard
+   (its dialogs included), made to match the older pages' fields. */
+#displayPreferencesPage .MuiFilledInput-root,
+.dashboardDocument .MuiFilledInput-root {
     border: 1px solid var(--alt-accent-color);
     border-radius: var(--rounded-cards) !important;
     background: var(--alt-accent-color) !important;
     overflow: hidden;
 }
 #displayPreferencesPage .MuiFilledInput-root::before,
-#displayPreferencesPage .MuiFilledInput-root::after {
+#displayPreferencesPage .MuiFilledInput-root::after,
+.dashboardDocument .MuiFilledInput-root::before,
+.dashboardDocument .MuiFilledInput-root::after {
     display: none;   /* the Material underline */
 }
-#displayPreferencesPage .MuiFilledInput-root.Mui-focused {
+.dashboardDocument .MuiFilledInput-root:hover:not(.Mui-disabled, .Mui-error) {
+    border-color: var(--secondary-accent-color);
+}
+#displayPreferencesPage .MuiFilledInput-root.Mui-focused,
+.dashboardDocument .MuiFilledInput-root.Mui-focused:not(.Mui-error) {
     border-color: var(--primary-accent-color);
 }
-#displayPreferencesPage .MuiInputLabel-root {
+.dashboardDocument .MuiFilledInput-root.Mui-error {
+    border-color: var(--jf-palette-error-main, #f44336);
+}
+.dashboardDocument .MuiFilledInput-root .MuiSelect-select:focus {
+    background: none;   /* the field's own border shows the focus */
+}
+#displayPreferencesPage .MuiInputLabel-root,
+.dashboardDocument .MuiInputLabel-filled {
     font-weight: 600;
+}
+.dashboardDocument .MuiInputLabel-filled.Mui-focused:not(.Mui-error) {
+    color: var(--accent-text-color);
 }
 #displayPreferencesPage .MuiFormHelperText-root {
     opacity: .7;
     margin-inline: .25em;
 }
-#displayPreferencesPage .MuiFormHelperText-root a {
+#displayPreferencesPage .MuiFormHelperText-root a,
+.dashboardDocument .MuiFormHelperText-root a {
     color: var(--accent-text-color);
-}
-/* The checkbox is a circle with an accent fill, as on the older pages. */
-#displayPreferencesPage .MuiCheckbox-root {
-    color: var(--secondary-accent-color);
-}
-#displayPreferencesPage .MuiCheckbox-root .MuiSvgIcon-root {
-    border-radius: 50%;
-}
-#displayPreferencesPage .MuiCheckbox-root.Mui-checked {
-    color: var(--primary-accent-color);
 }
 #displayPreferencesPage .MuiFormControlLabel-label {
     font-weight: 600;
+}
+.dashboardDocument :is(.MuiInputBase-input, .MuiInputLabel-root, .MuiFormControlLabel-label, .MuiMenuItem-root, .MuiButton-root) {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+}
+
+/* Checkboxes: a ring that fills with the accent and shows a tick, as on the older pages. MUI draws a square in
+   its svg, so the drawing is hidden and the svg's own box becomes the ring. The "some selected" state keeps
+   MUI's drawing. */
+:is(#displayPreferencesPage, .dashboardDocument) .MuiCheckbox-root:not(.MuiCheckbox-indeterminate) > svg {
+    box-sizing: border-box;
+    border: .14em solid currentColor;
+    border-radius: 50%;
+}
+:is(#displayPreferencesPage, .dashboardDocument) .MuiCheckbox-root:not(.MuiCheckbox-indeterminate) > svg > * {
+    display: none;
+}
+:is(#displayPreferencesPage, .dashboardDocument) .MuiCheckbox-root.Mui-checked:not(.Mui-disabled) {
+    color: var(--primary-accent-color);
+}
+:is(#displayPreferencesPage, .dashboardDocument) .MuiCheckbox-root.Mui-checked:not(.MuiCheckbox-indeterminate) > svg {
+    background: currentColor;
+}
+:is(#displayPreferencesPage, .dashboardDocument) .MuiCheckbox-root.Mui-checked:not(.MuiCheckbox-indeterminate)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: auto;
+    background: var(--text-color);
+    -webkit-mask: var(--checkbox-tick) center / contain no-repeat;
+    mask: var(--checkbox-tick) center / contain no-repeat;
+    pointer-events: none;
+    --checkbox-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E");
 }
 
 /* Select fields: the chevron's box spans the label as well as the field and sits 1px below it, so
@@ -3420,6 +3466,11 @@ body .MuiAppBar-root.MuiAppBar-root:has(~ * #editItemMetadataPage) {
 .selectContainer .selectArrowContainer .selectArrow {
     margin: 0;   /* Jellyfin pushes it down by the label's height; the box now starts at the field */
     line-height: 1;
+}
+/* The dashboard's user pages wrap the field and its arrow in a div and put the help text after it: the arrow is
+   placed against that div, or it lands on the help text. */
+.selectContainer > div:has(> select) {
+    position: relative;
 }
 /* With help text or a plugin's note below the field, the container's bottom is no longer the field's. There
    the arrow box is placed straight after the field (Jellyfin may put the text between the two) and pulled
@@ -4825,10 +4876,73 @@ body:not(.dashboardDocument) .MuiDrawer-paper.MuiDrawer-paper.MuiDrawer-paper {
    dashboard's own width handling produced mismatched pill widths between
    items depending on which rule happened to win. */
 body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root {
-    width: 85% !important;
-    margin: 3px auto !important;
-    border-radius: 10px !important;
-    transition: .2s !important;
+    width: auto !important;
+    min-height: 48px;
+    margin: 2px 12px !important;
+    border-radius: var(--rounded-cards) !important;
+    transition: background-color .15s ease, color .15s ease !important;
+}
+
+/* Same inset for the top links as for the libraries (the list rule in the dashboard section gives the former more) */
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiList-root .MuiListItemButton-root.MuiListItemButton-gutters {
+    padding: 8px 16px !important;
+}
+
+/* The menu keeps one width whatever the libraries are called; long names end in dots. */
+body:not(.dashboardDocument) .MuiDrawer-paperAnchorLeft {
+    width: min(82vw, 300px);
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemText-root,
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiListSubheader-root {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemText-primary {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemIcon-root {
+    min-width: 40px;
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemIcon-root:has(> img) {
+    min-width: 52px;   /* the server's logo is larger than the icons */
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiListSubheader-root {
+    padding-inline: 28px;
+    background: none;
+    color: var(--accent-text-color);
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .MuiList-root.MuiList-subheader {
+    padding-left: 0 !important;
+}
+/* Sections plugins add to the menu use the older menu's markup: lined up with the native ones */
+body:not(.dashboardDocument) .MuiDrawer-paper .sidebarHeader {
+    margin: .75em 0 .25em;
+    padding-inline: 28px;
+    font-size: large;
+    font-weight: 700;
+    font-variant: petite-caps;
+    color: var(--accent-text-color);
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .navMenuOption {
+    box-sizing: border-box;
+    width: auto !important;
+    min-height: 48px;
+    margin: 2px 12px !important;
+    padding: 8px 16px !important;
+    border-radius: var(--rounded-cards) !important;
+    font-weight: 600;
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .navMenuOption > span {
+    left: 0 !important;   /* the older menu shifts them left */
+}
+body:not(.dashboardDocument) .MuiDrawer-paper .navMenuOptionIcon {
+    width: 1.5rem;
+    margin-inline: 0 calc(40px - 1.5rem) !important;
+    font-size: 1.5rem;
 }
 
 body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root:hover:not(.Mui-selected) {
@@ -4925,6 +5039,76 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
     justify-content: center;
 }
 
+/* The copied native classes can carry opacity: 0 from MUI's loading state. */
+#theme-refresh-button .MuiButton-startIcon {
+    opacity: 1;
+}
+
+/* Built while the native icon was not rendered yet: its classes have no styles, so size the icon here. */
+#theme-refresh-button[data-fallback-icon] .MuiButton-startIcon {
+    display: inherit;
+    margin-right: 8px;
+    margin-left: -4px;
+}
+#theme-refresh-button[data-fallback-icon] svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: currentColor;
+}
+
+/* Message shown while dashboard_theming.js refreshes the theme */
+#jellyfish-theme-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 2em;
+    transform: translateX(-50%);
+    z-index: 100000;
+    max-width: min(90vw, 34em);
+    padding: .8em 1.4em;
+    border-radius: 1em;
+    font-weight: 600;
+    text-align: center;
+    background: var(--primary-accent-color);
+    color: var(--text-color);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .4);
+}
+
+/* "Dashboard Theme CSS" box that dashboard_theming.js adds to the Branding page. Its fields copy the
+   native ones' classes; these are the parts that differ. */
+#jellyfish-theme-list > label {
+    transform: translate(12px, 7px) scale(.75);
+    transform-origin: top left;
+}
+#theme-urls-textarea {
+    height: 120px;
+    padding-top: 28px;
+}
+#jellyfish-theme-list .jellyfish-theme-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5em;
+    margin-top: 1em;
+}
+#jellyfish-theme-list .jellyfish-theme-dim {
+    opacity: .6;
+}
+#jellyfish-theme-status {
+    min-height: 1.5em;
+}
+#jellyfish-theme-note {
+    margin-top: 1.2em;
+}
+#jellyfish-theme-note p {
+    margin: 0;
+}
+#jellyfish-theme-note a {
+    margin-right: 1em;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 /* Phones: MUI stacks the four buttons into one tall column (and 600-900px wraps them
    unevenly). A 2x2 grid keeps them compact and equal-width; the structural :has()
    selector is the same one used above, so it survives Jellyfin rebuilds. */
@@ -4947,6 +5131,93 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
 /* MUI list item buttons that are not part of the main sidebar (the activity list and other dashboard lists) */
 .MuiList-root:not(.MuiList-subheader) .MuiListItemButton-root.MuiListItemButton-gutters {
     padding: 10px 30px 10px 30px !important;
+}
+
+/* A hovered, focused or pressed row (tasks, logs, activity) fills the rounded panel around it: same corners */
+.dashboardDocument .MuiList-root:not(.MuiList-subheader) .MuiListItemButton-root {
+    border-radius: 20px;
+}
+
+/* Error text in those rows ("Failed" on a task): Jellyfin's dark red is unreadable on the panel */
+.dashboardDocument .MuiListItemText-root {
+    --jf-palette-error-main: #ff8a80;
+}
+
+/* Cards (libraries, plugins, tuners), matched by structure as their generated classes differ per page */
+.dashboardDocument .MuiCard-root {
+    border-radius: 20px;
+    background: var(--secondary-background-transparent);
+}
+
+/* Buttons: one corner radius for filled and outlined ones, Save included */
+.dashboardDocument .MuiButton-root:is(.MuiButton-contained, .MuiButton-outlined) {
+    border-radius: var(--rounded-cards);
+}
+
+.dashboardDocument .MuiButton-contained.Mui-disabled:not(.MuiButton-loading) {
+    background: var(--alt-accent-color) !important;   /* the accent fill hid the faded label */
+}
+.dashboardDocument .MuiToggleButton-root.MuiToggleButtonGroup-groupedHorizontal.Mui-selected {
+    background: var(--primary-accent-color);
+    color: var(--text-color);
+}
+
+/* The hover wash covers the picture up to the card's own rounded corners, not to corners of its own */
+.dashboardDocument .MuiCardActionArea-root {
+    border-radius: 0;
+}
+
+/* User cards: the box is as tall as its card but starts below its margin, so the card cut off the bottom corners */
+.dashboardDocument .card > .visualCardBox {
+    height: auto;
+}
+
+/* Tables: the theme's font and softer row lines. A bare table (task triggers) gets the same panel as the
+   Devices, Activity and API Keys ones. */
+.dashboardDocument :is(.MuiTableCell-root, .MuiTypography-root, .MuiChip-label, .MuiToggleButton-root, .MuiTab-root) {
+    font-family: 'Quicksand', sans-serif;
+}
+.dashboardDocument .MuiTableCell-root {
+    border-color: var(--alt-accent-color);
+}
+.dashboardDocument .MuiTableCell-body {
+    font-weight: 500;
+}
+.dashboardDocument .MuiTableCell-head {
+    font-weight: 700;
+}
+.dashboardDocument .MuiStack-root > .MuiTable-root {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 20px;
+    background: var(--secondary-background-transparent);
+    overflow: hidden;
+}
+.dashboardDocument .MuiStack-root > .MuiTable-root .MuiTableHead-root {
+    box-shadow: none;
+}
+.dashboardDocument .MuiStack-root > .MuiTable-root tr:last-child > td {
+    border-bottom: 0;
+}
+.dashboardDocument .MuiTableBody-root > tr:hover > td {
+    background: var(--secondary-background-transparent);
+}
+
+/* From/to date filters sit in two fixed columns wider than their table column, so the second one landed on the
+   next column's filter: stack them. */
+.dashboardDocument .MuiTableCell-head .MuiBox-root:has(> .MuiTextField-root + .MuiTextField-root) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Search box on the Plugins page */
+.dashboardDocument .MuiBox-root > div:has(> .MuiInputBase-root:not(.MuiFilledInput-root, .MuiInput-root, .MuiOutlinedInput-root)) {
+    border-radius: var(--rounded-cards);
+    background: var(--alt-accent-color);
+}
+
+/* Text fields on the older pages: keep the text clear of the rounded corner */
+.dashboardDocument .emby-input {
+    padding-inline: .9em;
 }
 
 /* Links */

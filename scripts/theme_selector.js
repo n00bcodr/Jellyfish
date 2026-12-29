@@ -129,7 +129,12 @@
     };
 
     // --- apply random theme if needed ---
-    const applyRandomThemeIfNeeded = () => {
+    // ApiClient can exist a moment before Jellyfin has restored the sign-in, so wait up to 10 seconds for the user.
+    const applyRandomThemeIfNeeded = (triesLeft = 20) => {
+        if (!window.ApiClient?.getCurrentUserId?.() && triesLeft > 0) {
+            setTimeout(() => applyRandomThemeIfNeeded(triesLeft - 1), 500);
+            return;
+        }
         const userId = extractUserId();
         if (!userId || !isRandomThemeEnabled(userId)) return;
 

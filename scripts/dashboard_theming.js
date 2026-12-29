@@ -10,6 +10,8 @@
 
 // What it does:
 // - Loads theme.css (and anything else in DEFAULT_THEME_URLS) when you open the dashboard.
+// - Adds the color palette the signed-in user has from theme_selector.js or the Jellyfin Enhanced
+//   theme selector, including the random daily one.
 // - Adds a "Refresh Theme" button to the dashboard that clears every cache it can reach: it purges the theme's
 //   files on jsDelivr, follows their @imports (and the server's Custom CSS), and re-downloads them uncached.
 // - Adds an editable "Dashboard Theme CSS URLs" box on Dashboard > Branding (saved per browser).
@@ -54,9 +56,6 @@
     toast.id = 'jellyfish-theme-toast';
     toast.setAttribute('role', 'status');
     toast.textContent = message;
-    toast.style.cssText = 'position:fixed;left:50%;bottom:2em;transform:translateX(-50%);z-index:100000;' +
-      'max-width:min(90vw,34em);padding:.8em 1.4em;border-radius:1em;font-weight:600;text-align:center;' +
-      'background:var(--primary-accent-color,#00a4dc);color:var(--text-color,#fff);box-shadow:0 6px 24px rgba(0,0,0,.4);';
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), ms);
   }
@@ -93,6 +92,36 @@
     return DEFAULT_THEME_URLS;
   }
 
+  // The signed-in user's ID. ApiClient may not exist yet when this script first runs, so fall back to the
+  // sign-in Jellyfin keeps in localStorage.
+  function currentUserId() {
+    try {
+      const id = window.ApiClient?.getCurrentUserId?.();
+      if (id) return id;
+    } catch (e) { /* not ready: use the stored sign-in */ }
+    try {
+      const servers = JSON.parse(localStorage.getItem('jellyfin_credentials'))?.Servers || [];
+      return servers.filter(s => s.UserId && s.AccessToken)
+        .sort((a, b) => (b.DateLastAccessed || 0) - (a.DateLastAccessed || 0))[0]?.UserId || null;
+    } catch (e) { return null; }
+  }
+
+  // The color palette this user has on the rest of Jellyfin. theme_selector.js and Jellyfin Enhanced's theme
+  // selector both store a picked palette, and the random daily one, as an @import in the user's own Custom CSS.
+  // Only Jellyfish palettes are taken from it:
+  // anything else in there was not written for the dashboard.
+  function userPaletteUrls() {
+    const userId = currentUserId();
+    const css = (userId && localStorage.getItem(`${userId}-customCss`)) || '';
+    return importsIn(css, location.href).filter(url => PALETTE_FILES.test(url));
+  }
+
+  // Everything the dashboard loads. The user's palette goes last so it wins over one in the list.
+  function activeThemeUrls() {
+    const palette = userPaletteUrls();
+    return [...getThemeUrls().filter(url => !palette.includes(url)), ...palette];
+  }
+
   // Save theme URLs to localStorage. A list identical to the defaults is NOT stored:
   // a stored list always wins over DEFAULT_THEME_URLS, so storing the defaults would pin
   // this browser to today's URLs and later changes to THEME_BASE would never apply.
@@ -126,7 +155,8 @@
     // A stable version, so the browser keeps the theme cached between visits. It only changes when
     // you press "Refresh Theme" or "Save & Apply" (bumpThemeVersion), not on every page load.
     const cacheBuster = localStorage.getItem(VERSION_KEY) || '1';
-    const themeUrls = getThemeUrls();
+    const themeUrls = activeThemeUrls();
+    style.dataset.palette = userPaletteUrls().join(' ');
 
     const importRules = themeUrls
       .map(url => `${url}${url.includes('?') ? '&' : '?'}v=${cacheBuster}`)
@@ -139,6 +169,8 @@
   }
 
   const OWN_FILES = /^https:\/\/cdn\.jsdelivr\.net\/gh\/n00bcodr\//i;
+  // A Jellyfish palette, from jsDelivr (theme_selector.js) or from the Jellyfin Enhanced plugin's own copy.
+  const PALETTE_FILES = /^https?:\/\/(?:cdn\.jsdelivr\.net\/gh\/n00bcodr\/jellyfish(?:@[^/]+)?|[^?#]+\/JellyfinEnhanced\/cdn\/jellyfish)\/colors\/[\w-]+\.css(?:\?|$)/i;
   const MAX_FILES = 80;   // safety cap for the import crawl
   const MAX_DEPTH = 5;
 
@@ -153,10 +185,10 @@
     return urls;
   }
 
-  // The stylesheets to start from: this script's own list, the server's Custom CSS (what Branding saved,
+  // The stylesheets to start from: this script's own list and the user's palette, the server's Custom CSS (what Branding saved,
   // which is what every other page of Jellyfin loads), and the sheets already on the page.
   async function rootThemeUrls() {
-    const roots = new Set(getThemeUrls());
+    const roots = new Set(activeThemeUrls());
     try {
       const client = window.ApiClient;
       const config = await client.getJSON(client.getUrl('System/Configuration/branding'));
@@ -295,11 +327,9 @@
       "MuiButton-icon MuiButton-startIcon MuiButton-iconSizeMedium";
     const svgClass = (nativeSvg && nativeSvg.getAttribute('class')) ||
       "MuiSvgIcon-root MuiSvgIcon-fontSizeMedium";
-    btn.style.display = 'flex';
-    btn.style.alignItems = 'center';
     // When the native icon is not rendered yet (right after a reload its button is still loading), the
-    // fallback classes have no styles of their own and the svg collapses to 0x0. Size it inline so the
-    // icon is always visible; a later pass swaps in the native classes once they exist.
+    // fallback classes have no styles of their own and the svg would collapse to 0x0. theme.css sizes it
+    // through data-fallback-icon; a later pass swaps in the native classes once they exist.
     const fallbackIcon = !nativeSvg;
     btn.innerHTML = `
       <span class="${iconClass}">
@@ -308,14 +338,7 @@
         </svg>
       </span>
       Refresh Theme`;
-    if (fallbackIcon) {
-      btn.dataset.fallbackIcon = '1';
-      const span = btn.firstElementChild, svg = span.firstElementChild;
-      span.style.cssText = 'display:inherit;margin-right:8px;margin-left:-4px';
-      svg.style.cssText = 'width:20px;height:20px;display:block;fill:currentColor';
-    }
-    // The copied class can carry opacity:0 from the loading state
-    btn.querySelector('.MuiButton-startIcon').style.opacity = '1';
+    if (fallbackIcon) btn.dataset.fallbackIcon = '1';
     let refreshing = false;
     btn.onclick = async () => {
       if (refreshing) return; // a second press while it is working does nothing
@@ -437,9 +460,9 @@
     const say = (text, iconName, dim) => {
       label.textContent = text;
       if (icon) icon.textContent = iconName;
-      btn.style.opacity = dim ? '.6' : '';
+      btn.classList.toggle('jellyfish-theme-dim', dim);
       clearTimeout(btn._reset);
-      btn._reset = setTimeout(() => { label.textContent = 'Add basic Jellyfish theme'; if (icon) icon.textContent = 'add'; btn.style.opacity = ''; }, 4000);
+      btn._reset = setTimeout(() => { label.textContent = 'Add basic Jellyfish theme'; if (icon) icon.textContent = 'add'; btn.classList.remove('jellyfish-theme-dim'); }, 4000);
     };
     if (!box) return say('Custom CSS box not found', 'error_outline', true);
     if (box.value.includes(line) || /jellyfish[^"')]*\/theme\.css/i.test(box.value)) return say('Already in Custom CSS code', 'check_circle', true);
@@ -478,20 +501,20 @@
     panel.id = PANEL_ID;
     panel.className = parentBlock.className;
     panel.innerHTML = `
-      <label class="${labelClass}" data-shrink="true" style="transform: translate(12px, 7px) scale(0.75); transform-origin: top left;">
+      <label class="${labelClass}" data-shrink="true">
         Dashboard Theme CSS (one URL or @import per line)
       </label>
       <div class="${boxClass}">
-        <textarea id="theme-urls-textarea" class="${textareaClass}" style="height: 120px; padding-top: 28px;">${themeUrls.join("\n")}</textarea>
+        <textarea id="theme-urls-textarea" class="${textareaClass}">${themeUrls.join("\n")}</textarea>
       </div>
       <p class="${helperClass}">
-        Enter one CSS URL or @import rule per line above, then click "Save & Apply" to use your custom themes. Only applicable for dashboard pages.
+        Enter one CSS URL or @import rule per line above, then click "Save & Apply" to use your custom themes. Only applicable for dashboard pages. A color palette you picked in the theme selector (or got from its random daily theme) is applied on top of this list.
       </p>
     `;
 
     // Create button container
     const buttonContainer = document.createElement('div');
-    buttonContainer.style.cssText = 'margin-top: 1em; display: flex; gap: 0.5em; flex-wrap: wrap;';
+    buttonContainer.className = 'jellyfish-theme-buttons';
 
     // Create save button with icon
     const saveButton = createJellyfinButton('Save & Apply', true, 'save');
@@ -546,17 +569,14 @@
     status.id = 'jellyfish-theme-status';
     status.className = helperClass;
     status.setAttribute('role', 'status');
-    status.style.minHeight = '1.5em';
     panel.appendChild(status);
 
     // This box only themes the dashboard. Say so, and offer the way to theme everything else: the server's own
     // "Custom CSS code" box (below), with a button that adds the basic Jellyfish import to it.
     const note = document.createElement('div');
     note.id = 'jellyfish-theme-note';
-    note.style.cssText = 'margin-top: 1.2em;';
     const noteText = document.createElement('p');
     noteText.className = helperClass; // same inset as the helper text above, so the words line up
-    noteText.style.margin = '0';
     noteText.append('The list above only themes the dashboard. To use Jellyfish on the rest of Jellyfin (home, libraries, details), the imports go in the ');
     const strong = document.createElement('strong');
     strong.textContent = 'Custom CSS code';
@@ -564,12 +584,11 @@
     for (const [label, href] of [['Theme Builder', THEME_BUILDER_URL], ['Installation guide', INSTALL_GUIDE_URL]]) {
       const a = document.createElement('a');
       a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label;
-      a.style.cssText = 'margin-right: 1em; color: inherit; font-weight: 600; text-decoration: underline;';
       noteText.appendChild(a);
     }
     // Same row style as the Save & Apply buttons above, so the two line up.
     const noteButtons = document.createElement('div');
-    noteButtons.style.cssText = 'margin-top: 1em; display: flex; gap: 0.5em; flex-wrap: wrap;';
+    noteButtons.className = 'jellyfish-theme-buttons';
     const addBtn = createJellyfinButton('Add basic Jellyfish theme', false, 'add');
     addBtn.onclick = () => addBasicThemeToCustomCss(addBtn);
     noteButtons.appendChild(addBtn);
@@ -586,7 +605,8 @@
   function handleThemeVisibility() {
     const style = document.querySelector(`style[${STYLE_ID}]`);
     if (isDashboardDocument()) {
-      if (!style) applyNewTheme();
+      // Also rebuilt when the user's palette is no longer the one it was made with (another user signed in).
+      if (!style || style.dataset.palette !== userPaletteUrls().join(' ')) applyNewTheme();
       else if (style.media) style.removeAttribute('media');
     } else if (style && style.media !== 'not all') {
       style.media = 'not all';
@@ -603,6 +623,7 @@
       debounceTimer = setTimeout(() => {
         // Jellyfin changes the DOM constantly on other pages (cards, carousels); nothing here applies there.
         if (!isDashboardDocument()) return;
+        handleThemeVisibility();
         handleButtonVisibility();
         injectThemeListPanel();
       }, 100);

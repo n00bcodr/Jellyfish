@@ -70,6 +70,7 @@ Here's a breakdown of what each script does:
 
 **What the script does**
 - Loads `theme.css` on the dashboard (Jellyfin blocks Custom CSS there).
+- Uses the color palette the signed-in user picked with [theme_selector.js](theme_selector.js) or the Jellyfin Enhanced plugin's theme selector, including the random daily one. It is applied on top of the list below; with *Default* selected, only the list is used.
 - Adds a **Refresh Theme** button to the dashboard, which re-fetches the theme without cache.
 - Adds an editable **Dashboard Theme CSS URLs** box under *Dashboard → Branding → Custom CSS* (saved per browser). Use it to add a color palette (e.g. `.../colors/coal.css`) or `jellyfin-enhanced.css` if you use the Jellyfin Enhanced plugin. *Reset to Defaults* goes back to the list in the script.
   
