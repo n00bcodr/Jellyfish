@@ -3112,6 +3112,31 @@ div#listChildrenCollapsible { order: 6 !important; }
 /* Adjusts layout for specific pages due to changes in Jellyfin 10.9.x. */
 
 .MuiAlert-message { color: #fff !important; } /* Ensure Material UI alert messages are white */
+/* Alert boxes ("Settings saved.", load errors): Jellyfin's near-black boxes ignored the palette. Info takes
+   the accent; success, warnings and errors keep their own color, as in a red palette an accent-tinted
+   "saved" would look like an error. */
+.MuiAlert-root.MuiAlert-standard {
+    --alert-color: var(--primary-accent-color);
+    align-items: center;
+    padding: 8px 18px;
+    border: 1px solid color-mix(in srgb, var(--alert-color) 45%, transparent);
+    border-radius: 20px;
+    background: var(--accent-surface);
+    font-family: inherit;
+    font-weight: 600;
+}
+.MuiAlert-root.MuiAlert-standard > .MuiAlert-icon {
+    color: var(--accent-text-color);
+}
+.MuiAlert-root:is(.MuiAlert-standardSuccess, .MuiAlert-standardWarning, .MuiAlert-standardError) {
+    background: color-mix(in srgb, var(--alert-tint) 50%, var(--primary-background-color));
+}
+.MuiAlert-root.MuiAlert-standardSuccess { --alert-color: #81c784; --alert-tint: #2e7d32; }
+.MuiAlert-root.MuiAlert-standardWarning { --alert-color: #ffb74d; --alert-tint: #a65f00; }
+.MuiAlert-root.MuiAlert-standardError { --alert-color: #ff8a80; --alert-tint: #b32424; }
+.MuiAlert-root:is(.MuiAlert-standardSuccess, .MuiAlert-standardWarning, .MuiAlert-standardError) > .MuiAlert-icon > svg {
+    color: var(--alert-color) !important; /* the general icon rule sets the accent */
+}
 /* Info banners: Jellyfin's fixed bright blue ignored the palette. */
 .infoBanner {
     border: 1px solid color-mix(in srgb, var(--primary-accent-color) 45%, transparent);
@@ -5089,23 +5114,6 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
     height: 20px;
     display: block;
     fill: currentColor;
-}
-
-/* Message shown while dashboard_theming.js refreshes the theme */
-#jellyfish-theme-toast {
-    position: fixed;
-    left: 50%;
-    bottom: 2em;
-    transform: translateX(-50%);
-    z-index: 100000;
-    max-width: min(90vw, 34em);
-    padding: .8em 1.4em;
-    border-radius: 1em;
-    font-weight: 600;
-    text-align: center;
-    background: var(--primary-accent-color);
-    color: var(--text-color);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, .4);
 }
 
 /* "Dashboard Theme CSS" box that dashboard_theming.js adds to the Branding page. Its fields copy the

@@ -52,35 +52,20 @@
   //  every Jellyfin rebuild. Put any personal overrides here.)
   const EXTRA_CSS = ``;
 
-  // Show notification using Jellyfin's built-in system
-  // A small message at the bottom of the screen. Jellyfin 12 has no pop-up we can rely on, and the dashboard
-  // reloads right after a refresh, so this stays visible across that short wait.
-  function showToast(message, ms = 4000) {
-    document.getElementById('jellyfish-theme-toast')?.remove();
-    const toast = document.createElement('div');
-    toast.id = 'jellyfish-theme-toast';
-    toast.setAttribute('role', 'status');
-    toast.textContent = message;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), ms);
+  // Jellyfin's own toast: Dashboard.alert shows one when it is given plain text.
+  function showToast(message) {
+    try {
+      window.Dashboard.alert(message);
+    } catch (e) {
+      console.log(`[Jellyfish Theme] ${message}`);
+    }
   }
 
+  // The Branding panel also keeps the message in a line of its own, as the toast is gone after a few seconds.
   function showNotification(message) {
-    // Jellyfin 12 has no pop-up we can rely on, so the Branding panel also shows the message in a line of its own.
     const status = document.getElementById('jellyfish-theme-status');
     if (status) status.textContent = message;
-    else showToast(message);
-    try {
-      if (window.Dashboard?.alert) {
-        window.Dashboard.alert(message);
-      } else if (window.require) {
-        window.require(['toast'], (toast) => toast(message));
-      } else {
-        console.log(`[Jellyfish Theme] ${message}`);
-      }
-    } catch (e) {
-      console.error('[Jellyfish Theme] Failed to show notification:', e);
-    }
+    showToast(message);
   }
 
   // Get theme URLs from localStorage or defaults
@@ -388,8 +373,8 @@
         const message = describeRefresh(result);
         console.log('[Jellyfish Theme]', message, result);
         label.textContent = ' ' + (result.timedOut ? 'Timed out' : `${result.purged} purged, ${result.current} current`);
-        showToast(message, 6000);
-        await new Promise(r => setTimeout(r, 2800)); // long enough to read, then reload
+        showToast(message);
+        await new Promise(r => setTimeout(r, 3500)); // as long as the toast stays, then reload
       } catch (e) {
         console.warn('[Jellyfish Theme] Refresh failed, reloading anyway:', e);
       } finally {
@@ -656,6 +641,21 @@
     parentBlock.after(panel);
   }
 
+  // Jellyfin shows "Settings saved." (or an error) at the top of the Branding page, but Save is at the bottom, so
+  // the message is out of sight when you press it. Repeat it as a toast, in Jellyfin's own words, only when it
+  // cannot be seen. Jellyfin builds a new message for each save, so each one is repeated once.
+  const seenAlerts = new WeakSet();
+  function repeatHiddenAlert() {
+    if (!isBrandingPage()) return;
+    for (const alert of document.querySelectorAll('.MuiAlert-root')) {
+      if (seenAlerts.has(alert)) continue;
+      seenAlerts.add(alert);
+      const box = alert.getBoundingClientRect();
+      const barBottom = document.querySelector('.MuiAppBar-root')?.getBoundingClientRect().bottom || 0;
+      if (box.top < barBottom || box.bottom > window.innerHeight) showToast(alert.textContent.trim());
+    }
+  }
+
   // Handle theme application based on dashboardDocument class.
   // The style tag is created the first time the dashboard opens (not re-fetched on later visits) and is
   // switched off with media="not all" everywhere else, so the theme CSS never applies to the rest of Jellyfin
@@ -684,6 +684,7 @@
         handleThemeVisibility();
         handleButtonVisibility();
         injectThemeListPanel();
+        repeatHiddenAlert();
       }, 100);
     };
 
