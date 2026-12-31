@@ -47,6 +47,8 @@ section.card > p.lead { margin: 0 0 14px; color: var(--ui-dim); font-size: .9rem
 .row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: 10px 0; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--ui-dim); }
 .field input[type=color] { width: 56px; height: 36px; border: 1px solid var(--ui-line); border-radius: 8px; background: none; padding: 2px; cursor: pointer; }
+.field[hidden] { display: none; }
+.field select { background: var(--ui-panel2); border: 1px solid var(--ui-line); border-radius: 8px; padding: 7px 10px; min-width: 200px; }
 .field input[type=range] { width: 170px; accent-color: var(--acc); }
 .field output { color: var(--ui-text); font-weight: 600; }
 .seg { flex: none; display: inline-flex; border: 1px solid var(--ui-line); border-radius: 10px; overflow: hidden; }
@@ -164,6 +166,11 @@ footer { padding: 24px max(20px, 4vw) 60px; color: var(--ui-dim); font-size: .85
       <label class="field">Corner radius <input type="range" id="t-rad" min="0" max="30" step="1"><output id="o-rad"></output></label>
       <label class="field">Blur (frosted bar &amp; menus) <input type="range" id="t-blur" min="0" max="30" step="1"><output id="o-blur"></output></label>
       <label class="field">Badge size <input type="range" id="t-ind" min="18" max="44" step="1"><output id="o-ind"></output></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <label class="field">Font <select id="t-font"></select></label>
+      <label class="field" id="f-custom-wrap" hidden>Font name <input type="text" id="t-font-name" placeholder="e.g. Atkinson Hyperlegible"></label>
+      <label class="field" id="f-url-wrap" hidden>Stylesheet address (optional) <input type="text" id="t-font-url" placeholder="blank = Google Fonts; or a Fontsource / your own CSS link"></label>
     </div>
   </section>
 
@@ -296,11 +303,23 @@ const DEFAULTS = { rad: 15, blur: 15, ind: 30 };
 const S = {
   palette: "jellyblue", palettes: [], custom: null,
   tweaks: { ...DEFAULTS },
+  font: "quicksand", fontName: "", fontUrl: "",
   modules: new Set(), scripts: new Set(),
   ss: "none", ssPlugin: "enhanced", ssLayout: "marquee",
   logo: { mode: "default", src: "", from: "", bytes: 0 },
   target: "server", ref: "", view: "home", item: "movie", dev: "desktop",
 };
+
+/* ---------- fonts ---------- */
+const FONTS = ["Inter", "Nunito", "Poppins", "Roboto", "Open Sans", "Lato", "Montserrat", "Outfit", "Manrope", "DM Sans", "Lexend", "Fredoka", "Comfortaa"];
+function fontFamily() {
+  if (S.font === "quicksand") return null;
+  if (S.font === "system") return { css: "system-ui, sans-serif" };
+  const name = (S.font === "other" ? S.fontName : S.font).trim().replace(/[^\w \-]/g, "");
+  if (!name) return null;
+  const own = S.font === "other" && /^https:\/\/[^"'()\s]+$/i.test(S.fontUrl.trim()) ? S.fontUrl.trim() : "";
+  return { css: `'${name}', sans-serif`, url: own || `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, "+")}:wght@400;500;600;700&display=swap` };
+}
 
 /* ---------- colour helpers ---------- */
 const hex2rgb = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join(""); const n = parseInt(h.slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -406,6 +425,7 @@ function render() {
     $("#contrast").innerHTML = `Text on the accent (Play button, active tab): <b>${txt === "#000000" ? "black" : "white"}</b>, contrast <b>${cr.toFixed(1)}:1</b> ${cr < 4.5 ? '<span class="warn">- low, try the other colour or a stronger accent</span>' : "- good"}.`;
   }
   for (const k of ["rad", "blur", "ind"]) { $("#t-" + k).value = S.tweaks[k]; $("#o-" + k).textContent = S.tweaks[k] + "px"; }
+  $("#t-font").value = S.font; $("#f-custom-wrap").hidden = $("#f-url-wrap").hidden = S.font !== "other";
   $$("#mods input").forEach(i => i.checked = S.modules.has(i.dataset.id));
   $$("#scripts input").forEach(i => i.checked = S.scripts.has(i.dataset.id));
   $$('#ss-opts input').forEach(i => i.checked = i.value === S.ss);
@@ -579,12 +599,14 @@ function customBlock(c, txt) {
   if (S.tweaks.rad !== DEFAULTS.rad) lines.push(`  --rounded-cards: ${S.tweaks.rad}px;`);
   if (S.tweaks.blur !== DEFAULTS.blur) lines.push(`  --blur: ${S.tweaks.blur}px;`);
   if (S.tweaks.ind !== DEFAULTS.ind) lines.push(`  --indicator-size: ${S.tweaks.ind}px;`);
+  const ff = fontFamily(); if (ff) lines.push(`  --jf-font: ${ff.css};`);
   if (S.logo.mode === "custom" && S.logo.src) lines.push(S.logo.from === "upload" ? `  /* your logo, embedded (${(S.logo.bytes / 1024).toFixed(1)} KB) */` : "", `  --logo: url("${S.logo.src}");`);
   return lines.filter(Boolean).length ? ":root {\n" + lines.join("\n") + "\n}" : "";
 }
 function importList(base = refPath()) {
   const out = [];
   out.push(["theme.css", "the theme"]);
+  const ff = fontFamily(); if (ff && ff.url) out.push([ff.url, "font"]);
   if (S.palette !== "custom" && S.palette !== "jellyblue") out.push([`colors/${S.palette}.css`, "palette"]);
   const ss = SLIDESHOW.find(x => x.id === S.ss);
   if (ss && ss.file) out.push([ss.file, "slideshow"]);
@@ -592,7 +614,7 @@ function importList(base = refPath()) {
   for (const m of mods.filter(x => !x.last)) out.push([m.file, ""]);
   for (const m of mods.filter(x => x.last)) out.push([m.file, "keep last"]);
   if (S.logo.mode === "streamberry") out.push(["streamberry_logo.css", "logo; keep last"]);
-  return out.map(([f, note]) => ({ line: `@import url("${base}${f}");`, note }));
+  return out.map(([f, note]) => ({ line: `@import url("${/^https:/.test(f) ? "" : base}${f}");`, note }));
 }
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function writeOutput(c, txt) {
@@ -625,6 +647,8 @@ function saveHash() {
   const t = S.tweaks; if (t.rad !== DEFAULTS.rad || t.blur !== DEFAULTS.blur || t.ind !== DEFAULTS.ind) p.set("t", [t.rad, t.blur, t.ind].join("-"));
   if (S.modules.size) p.set("m", [...S.modules].join(","));
   if (S.scripts.size) p.set("j", [...S.scripts].join(","));
+  if (S.font !== "quicksand") p.set("f", S.font === "other" ? "o" + S.fontName : S.font);
+  if (S.font === "other" && S.fontUrl.trim()) p.set("fu", S.fontUrl.trim());
   if (S.ss !== "none") p.set("s", S.ss);
   if (S.ssPlugin !== "enhanced") p.set("sp", S.ssPlugin);
   if (S.ssLayout !== "marquee") p.set("sl", S.ssLayout);
@@ -643,6 +667,7 @@ function loadHash() {
   if (p.get("t")) { const [a, b, c] = p.get("t").split("-").map(Number); if ([a, b, c].every(Number.isFinite)) S.tweaks = { rad: a, blur: b, ind: c }; }
   (p.get("m") || "").split(",").filter(x => MODULES.some(m => m.id === x)).forEach(x => S.modules.add(x));
   (p.get("j") || "").split(",").filter(x => SCRIPTS.some(m => m.id === x)).forEach(x => S.scripts.add(x));
+  const f = p.get("f") || ""; if (f === "system" || FONTS.includes(f)) S.font = f; else if (f[0] === "o") { S.font = "other"; S.fontName = f.slice(1).replace(/[^\w \-]/g, ""); S.fontUrl = (p.get("fu") || "").replace(/["'()\s]/g, ""); }
   if (SLIDESHOW.some(x => x.id === p.get("s"))) S.ss = p.get("s");
   if (["enhanced", "marquee"].includes(p.get("sp"))) S.ssPlugin = p.get("sp");
   if (["marquee", "classic", "plate"].includes(p.get("sl"))) S.ssLayout = p.get("sl");
@@ -694,6 +719,10 @@ async function init() {
   $$("#c-text button").forEach(b => b.onclick = () => { if (b.dataset.v === "auto") { S.custom.textMode = "auto"; } else { S.custom.textMode = "fixed"; S.custom.text = b.dataset.v; } render(); });
   for (const k of ["rad", "blur", "ind"]) $("#t-" + k).oninput = e => { S.tweaks[k] = +e.target.value; render(); if (k === "blur") showBlur(); };
   if (S.logo.from === "url") { $("#lg-url").value = S.logo.src; S.logo.state = "checking"; checkLogo(S.logo.src); }
+  $("#t-font").innerHTML = [["quicksand", "Quicksand (default)"], ["system", "System font"], ...FONTS.map(f => [f, f]), ["other", "Other font..."]].map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+  $("#t-font").onchange = e => { S.font = e.target.value; render(); };
+  $("#t-font-name").value = S.fontName; $("#t-font-name").oninput = e => { S.fontName = e.target.value; render(); };
+  $("#t-font-url").value = S.fontUrl; $("#t-font-url").oninput = e => { S.fontUrl = e.target.value; render(); };
   $("#o-ref").value = S.ref; $("#o-ref").oninput = e => { S.ref = e.target.value.replace(/[^\w.\-\/]/g, ""); render(); };
   const copy = (btn, getter) => btn.onclick = async () => { try { await navigator.clipboard.writeText(getter()); } catch (e) { const r = document.createRange(); r.selectNodeContents(btn.nextElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); } const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = t, 1400); };
   copy($("#copy"), () => window.__out); copy($("#copy-js"), () => window.__js);

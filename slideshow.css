@@ -29,7 +29,7 @@ html:root {
   --sl-stack-bottom: calc(var(--slideshow-content-top) + min(12vh, 6rem)); /* the text stack and the controls end here, a little over the rows (capped, so a tall window keeps a gap above the first row's title) */
   --slideshow-gutter: calc(3.3% + 1.5rem); /* the home rows' own side padding (3.3%) plus a small inset */
   --slideshow-dots-reserve: 2.5rem;
-  --sl-font: "Quicksand", "Archivo Narrow", sans-serif;
+  --sl-font: var(--jf-font, "Quicksand", sans-serif); /* follows the theme font */
   --sl-control: clamp(2.6rem, 2.1rem + 1.1vw, 3.25rem); /* round button size */
   /* Clear of the floating top bar (it ends 66px down). The container is pulled up by 2em, so
      the stack starts that much higher than the page and the clearance adds it back. */

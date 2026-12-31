@@ -21,6 +21,7 @@
     --theme-name: 'Jellyfish';
     --rounded-cards: 15px; /* Standard border-radius */
     --blur: 15px;           /* Default blur intensity */
+    --jf-font: 'Quicksand', sans-serif; /* Theme font; override in Custom CSS after the imports (see README "Changing the font") */
     --header-solid-background-color: color-mix(in srgb, var(--secondary-background-color) 85%, rgb(var(--primary-r), var(--primary-g), var(--primary-b)) 15%);
 }
 
@@ -104,7 +105,7 @@
 /* ~~~~~~~~~~~~~~~~~~~~ GLOBAL FONT ~~~~~~~~~~~~~~~~~~~~ */
 /* Sets the font for the theme. */
 body, h1, h2, h3, h4, h5, h6, p {
-    font-family: 'Quicksand', sans-serif !important;
+    font-family: var(--jf-font) !important;
 }
 
 /* hide scrollbars */
@@ -3070,7 +3071,7 @@ div#listChildrenCollapsible { order: 6 !important; }
     font-weight: bolder;
     font-variant: petite-caps;
     font-size: large;
-    font-family: 'Quicksand';
+    font-family: var(--jf-font);
     padding-left: 2px;
 }
 
@@ -3439,7 +3440,7 @@ body .MuiAppBar-root.MuiAppBar-root:has(~ * #editItemMetadataPage) {
     font-weight: 600;
 }
 .dashboardDocument :is(.MuiInputBase-input, .MuiInputLabel-root, .MuiFormControlLabel-label, .MuiMenuItem-root, .MuiButton-root) {
-    font-family: 'Quicksand', sans-serif;
+    font-family: var(--jf-font);
     font-weight: 600;
 }
 
@@ -4958,7 +4959,7 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListSubheader-root {
     white-space: nowrap;
 }
 body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemText-primary {
-    font-family: 'Quicksand', sans-serif;
+    font-family: var(--jf-font);
     font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -5383,7 +5384,7 @@ body:not(.dashboardDocument) .MuiDrawer-paper .MuiListItemButton-root.Mui-select
 /* Tables: the theme's font and softer row lines. A bare table (task triggers) gets the same panel as the
    Devices, Activity and API Keys ones. */
 .dashboardDocument :is(.MuiTableCell-root, .MuiTypography-root, .MuiChip-label, .MuiToggleButton-root, .MuiTab-root) {
-    font-family: 'Quicksand', sans-serif;
+    font-family: var(--jf-font);
 }
 .dashboardDocument .MuiTableCell-root {
     border-color: var(--alt-accent-color);
@@ -5569,7 +5570,7 @@ span.MuiButtonBase-root.MuiCheckbox-root.MuiCheckbox-colorPrimary.MuiCheckbox-si
     background-color: var(--alt-accent-color);
     border-radius: var(--rounded-cards);
     padding: 1em;
-    font-family: 'Quicksand', sans-serif;
+    font-family: var(--jf-font);
     font-weight: bold;
     box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     margin: 10px 0px;

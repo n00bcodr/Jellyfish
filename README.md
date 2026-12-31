@@ -474,6 +474,17 @@ Pick a palette and import it **after** `theme.css`. Jelly Blue is built into `th
 
 **Liquid Glass** is an Apple-"Liquid Glass"-inspired palette: neutral graphite, a pearl-white accent and a soft iridescent glow, so the color comes from your artwork rather than a blue tint (change `--primary-r/g/b` in the file for a tinted variant). Besides the usual colors it makes the header, drawer, menus, dialogs, A-Z picker and buttons frosted, translucent glass with a bright edge highlight. It needs a browser with `backdrop-filter` (every current Chrome, Edge, Safari and Firefox); older engines fall back to solid panels.
 
+### Changing the font
+
+The whole theme uses one variable, `--jf-font`. Import your font, then set the variable in Jellyfin's Custom CSS **after** the theme imports:
+
+``` css
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+:root { --jf-font: 'Inter', sans-serif; }
+```
+
+Use `system-ui, sans-serif` for no download at all. Icon fonts are unaffected.
+
 ### Making your own palette
 
 A palette is just a handful of CSS variables - copy any file in [`colors/`](colors/) and change these:
