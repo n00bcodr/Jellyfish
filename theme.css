@@ -2725,6 +2725,8 @@ div#listChildrenCollapsible { order: 6 !important; }
 /* Specific background for slider bubbles. */
 .sliderBubble {
     background-color: var(--secondary-background-transparent) !important;
+    /* The bubble is display only. With the top offset below it can sit over the progress bar and take the click, so the bar never gets it and the video does not seek. */
+    pointer-events: none !important;
 }
 /* Special styling for Jellyscrub chapter preview bubbles (transparent background, no blur). */
 .sliderBubble:not(.osdVolumeSliderContainer .sliderBubble):has(.chapterThumbContainer) {
