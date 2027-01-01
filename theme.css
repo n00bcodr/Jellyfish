@@ -2760,25 +2760,19 @@ div#listChildrenCollapsible { order: 6 !important; }
 }
 
 /* == Player Progress Bar Thumb Styling - Invisible Thumb == */
+/* The thumb is transparent but keeps its size. At 0x0 the browser does not treat a click on the bar as a seek. */
 /* WebKit/Chrome/Safari */
 .mdl-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     background: transparent !important;
-    height: 0px !important;
-    width: 0px !important;
-    border-radius: 0px !important;
     border: none;
     cursor: pointer;
-    margin-top: 0px;
 }
 
 /* Firefox */
 .mdl-slider::-moz-range-thumb {
     background: transparent !important;
-    height: 0px !important;
-    width: 0px !important;
-    border-radius: 0px !important;
     border: none;
     cursor: pointer;
 }
